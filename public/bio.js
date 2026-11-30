@@ -163,6 +163,33 @@
     ["Was ist das erste, das bei der Hündin nach der Geburt passiert?", "Aufreißen der Fruchtblase", ["Milchbildung", "Saugen an den Zitzen", "Trinken der Milch"]],
     ["Was passiert bei der Hündin, wenn die Welpen saugen und treten?", "Die Milchbildung kommt in Gang", ["Die Hündin schläft sofort ein", "Die Hündin frisst die Nabelschnur", "Die Welpen bekommen Zähne"]],
   ];
+  // Tabelle „Hund und Katze im Vergleich“ aus dem Heft: [Merkmal, Hund, Katze]
+  const TABELLE = [
+    ["Körperbau", "Wirbeltier, lange Beine zum schnellen Laufen", "Wirbeltier, sehr bewegliche Wirbelsäule zum Ducken, Beine zum Anschleichen"],
+    ["Gebiss und Ernährung", "Raubtiergebiss, Fleischfresser", "Raubtiergebiss, Fleischfresser"],
+    ["Pfoten und Krallen", "Nicht einziehbare, stumpfe Krallen", "Einziehbare, scharfe Krallen"],
+    ["Fortbewegung", "Zehengänger", "Zehengänger"],
+    ["Führender Sinn", "Geruchssinn und Hörsinn", "Sehsinn und Hörsinn"],
+    ["Jagdzeit und Jagdweise", "Tagsüber, Hetzjäger, fängt die Beute mit den Zähnen", "Nachts oder in der Dämmerung, Schleichjäger, fängt die Beute mit den Krallen"],
+    ["Soziale Lebensweise", "Rudeltier", "Einzelgänger beim Jagen, lebt aber gerne in Gruppen"],
+    ["Nutztier des Menschen", "Jagdhund, Lawinenhund, Suchhund, Blindenhund (Begleithund), Hütehund, Spürhund, Wachhund", "Mäusefänger, Spieltier"],
+    ["Nachwuchs", "Säugt seine Jungen", "Säugt seine Jungen"],
+    ["Abstammung", "Wolf", "Falbkatze aus Ägypten"],
+  ];
+  const TABELLE_TEXT = [
+    ["Wovon stammt der Hund ab?", ["Wolf", "Vom Wolf", "Der Wolf"]],
+    ["Von welcher Wildkatze stammt die Hauskatze ab? (Tipp: aus Ägypten)", ["Falbkatze", "Falbkatze aus Ägypten", "Die Falbkatze"]],
+    ["Wie nennt man den Jagdtyp des Hundes? (Er verfolgt die Beute lange.)", ["Hetzjäger"]],
+    ["Wie nennt man den Jagdtyp der Katze? (Sie schleicht sich an.)", ["Schleichjäger"]],
+    ["Welcher Sinn führt beim Hund?", ["Geruchssinn", "Der Geruchssinn", "Geruchssinn und Hörsinn"]],
+    ["Welcher Sinn führt bei der Katze?", ["Sehsinn", "Der Sehsinn", "Sehsinn und Hörsinn"]],
+    ["Der Hund lebt als ... (in einer Familiengruppe).", ["Rudeltier", "Rudeltier"]],
+    ["Die Katze jagt als ... und lebt doch gerne in Gruppen.", ["Einzelgänger", "Einzelgaenger"]],
+    ["Wie nennt man die Fortbewegung von Hund und Katze, bei der sie nur mit den Zehen auftreten?", ["Zehengänger", "Zehengang"]],
+    ["Welches Tier fängt die Beute mit den Krallen: Hund oder Katze?", ["Katze", "Die Katze"]],
+    ["Welches Tier fängt die Beute mit den Zähnen: Hund oder Katze?", ["Hund", "Der Hund"]],
+    ["Welches Tier ist nachts oder in der Dämmerung aktiv: Hund oder Katze?", ["Katze", "Die Katze"]],
+  ];
   const KATZE_FAKTEN = [
     ["Wie jagt die Katze?", "Sie schleicht sich an die Beute an und springt kurz", ["Sie verfolgt die Beute stundenlang", "Sie jagt im Rudel über weite Strecken", "Sie wartet, bis die Beute müde ist"]],
     ["Was ist die „Geheimwaffe“ der Katzen?", "Einziehbare Krallen", ["Ein sehr langer Schwanz", "Besonders große Ohren", "Besonders lange Zehen"]],
@@ -174,6 +201,13 @@
     ["Zu welcher Gruppe gehört die Katze?", "Zu den Landraubtieren (Säugetiere)", ["Zu den Pflanzenfressern", "Zu den Reptilien", "Zu den Vögeln"]],
     ["Wie läuft die Katze?", "Als Zehengänger", ["Als Sohlengänger", "Als Hüpfer auf den Fersen", "Als Kriecher auf dem Bauch"]],
     ["Welche Tiere jagt die Katze vor allem?", "Kleintiere wie Mäuse", ["Hirsche", "Schafe", "Fische im Meer"]],
+    ["Wovon stammt die Hauskatze ab?", "Von der Falbkatze aus Ägypten", ["Vom Wolf", "Vom Löwen", "Vom Fuchs"]],
+    ["Welcher Sinn führt bei der Katze?", "Der Sehsinn (und der Hörsinn)", ["Nur der Geruchssinn", "Der Tastsinn allein", "Der Geschmackssinn"]],
+    ["Wann jagt die Katze?", "Nachts oder in der Dämmerung", ["Nur tagsüber", "Nur im Winter", "Nur mittags"]],
+    ["Womit fängt die Katze ihre Beute?", "Mit den Krallen", ["Mit den Zähnen allein", "Mit dem Schwanz", "Gar nicht"]],
+    ["Wie lebt die Katze?", "Als Einzelgänger beim Jagen, aber gerne in Gruppen", ["Immer allein, nie in Gruppen", "Nur im Rudel mit Leitwolf", "Im Schwarm"]],
+    ["Was ist die Katze für den Menschen?", "Mäusefänger und Spieltier", ["Jagdhund und Lawinenhund", "Schlittenhund", "Wachhund und Hütehund"]],
+    ["Wofür ist die sehr bewegliche Wirbelsäule der Katze gut?", "Zum Ducken", ["Zum Graben", "Zum Schwimmen", "Zum Fliegen"]],
   ];
   const KATZE_STIMMT = [
     ["Katzen können sehr gut in der Dämmerung und in der Nacht sehen.", true], ["Katzen haben einziehbare Krallen.", true], ["Katzen jagen wie Hunde als Hetzjäger.", false],
@@ -182,6 +216,10 @@
     ["Die Krallen der Katze sind beim Gehen immer ausgefahren.", false], ["Die Katze setzt beim Gehen die ganze Fußsohle auf.", false],
     ["Katzen gehören zu den Säugetieren.", true], ["Die Tasthaare der Katze sind nur Schmuck und haben keine Aufgabe.", false],
     ["Die Katze greift ihre Beute nach einem kurzen, schnellen Sprung an.", true],
+    ["Die Hauskatze stammt von der Falbkatze aus Ägypten ab.", true], ["Die Hauskatze stammt vom Wolf ab.", false],
+    ["Der führende Sinn der Katze ist der Sehsinn.", true], ["Der führende Sinn der Katze ist der Geruchssinn.", false],
+    ["Die Katze jagt tagsüber, der Hund nachts.", false], ["Katzen sind beim Jagen Einzelgänger, leben aber gerne in Gruppen.", true],
+    ["Die Katze ist für den Menschen ein Mäusefänger und Spieltier.", true], ["Beim Hund sind die Krallen scharf und einziehbar.", false],
   ];
   // Hund, Katze oder beide?
   const VERGLEICH = [
@@ -189,6 +227,12 @@
     ["Die Krallen sind immer ausgefahren und nicht einziehbar.", "Hund"], ["Die Krallen lassen sich einziehen.", "Katze"], ["Es hat ein Raubtiergebiss mit Reißzahn.", "beide"],
     ["Es verfolgt seine Beute lange und ausdauernd.", "Hund"], ["Es schleicht sich an und springt kurz.", "Katze"], ["Die Jungen trinken Muttermilch.", "beide"],
     ["Es ist ein Haustier des Menschen.", "beide"], ["Es ist ein Landraubtier.", "beide"],
+    ["Es jagt nachts oder in der Dämmerung.", "Katze"], ["Es jagt tagsüber.", "Hund"], ["Sein führender Sinn ist der Geruchssinn.", "Hund"],
+    ["Sein führender Sinn ist der Sehsinn.", "Katze"], ["Es ist ein Rudeltier.", "Hund"], ["Es jagt als Einzelgänger, lebt aber gerne in Gruppen.", "Katze"],
+    ["Es fängt die Beute mit den Zähnen.", "Hund"], ["Es fängt die Beute mit den Krallen.", "Katze"], ["Es stammt vom Wolf ab.", "Hund"],
+    ["Es stammt von der Falbkatze aus Ägypten ab.", "Katze"], ["Es hat stumpfe, nicht einziehbare Krallen.", "Hund"], ["Es hat eine sehr bewegliche Wirbelsäule zum Ducken.", "Katze"],
+    ["Es ist ein Fleischfresser.", "beide"], ["Es ist ein Wirbeltier.", "beide"], ["Es ist ein Mäusefänger und Spieltier.", "Katze"],
+    ["Es wird als Jagdhund, Blindenhund oder Hütehund eingesetzt.", "Hund"],
   ];
 
   // ---------- Daten: Vom Wolf zum Hund (Buch Seite 24 bis 27) ----------
@@ -597,6 +641,17 @@
     return choiceTask({ q: `Stimmt die Aussage? <span class="nwsatz">${s}</span>`, options: ["stimmt", "stimmt nicht"], correct: ok ? 0 : 1, hints: ["Denk an das Buch, Seite 23.", ok ? "Diese Aussage steht so im Buch." : "Tipp: Hier ist etwas verdreht. Was müsste richtig heißen?"], solution: ok ? "stimmt" : "stimmt nicht" });
   });
 
+  gen("bio.tabelle", "katze", "Hund und Katze: die Tabelle aus dem Heft", (r, lvl) => {
+    const unter = TABELLE.filter((x) => x[1] !== x[2]), row = r.pick(unter), tier = r.pick(["Hund", "Katze"]), ti = tier === "Hund" ? 1 : 2;
+    const right = row[ti], anderes = row[3 - ti], pool = TABELLE.flatMap((x) => [x[1], x[2]]).filter((x) => x !== right && x !== anderes);
+    const o = opts(r, right, [right, anderes].concat(r.shuffle(Array.from(new Set(pool))).slice(0, lvl === 1 ? 1 : 3)), 4);
+    return choiceTask(Object.assign({ q: `Was gilt beim <b>${tier}</b> für „${row[0]}“?`, hints: ["Denk an deine Tabelle „Hund und Katze im Vergleich“ im Heft.", `Beim ${tier === "Hund" ? "anderen Tier (Katze)" : "anderen Tier (Hund)"} steht dort: ${anderes}.`], solution: right }, o));
+  });
+  gen("bio.tabelle.text", "katze", "Hund und Katze: Antwort schreiben", (r) => {
+    const [q, acc] = r.pick(TABELLE_TEXT);
+    return textTask({ q, accept: acc, hints: ["Denk an deine Tabelle „Hund und Katze im Vergleich“ im Heft.", "Das Wort beginnt mit " + acc[0][0].toUpperCase() + "."], solution: acc[0] });
+  });
+
   // ---------- Themen ----------
   const BIOT = [
     { id: "hund", name: "Der Hund – ein Säugetier", icon: "🐕", lern: true, fach: "bio" },
@@ -608,7 +663,7 @@
     { id: "koerper", name: "Körpersprache", icon: "💬", lern: true, fach: "bio" },
     { id: "geruch", name: "Der Geruchssinn", icon: "👃", lern: true, fach: "bio" },
     { id: "bedarf", name: "Bedürfnisse & Hundehaltung", icon: "🏠", lern: true, fach: "bio" },
-    { id: "katze", name: "Die Katze – ein Schleichjäger", icon: "🐈", lern: false, fach: "bio" },
+    { id: "katze", name: "Hund und Katze im Vergleich", icon: "🐈", lern: true, fach: "bio" },
   ];
   BIOT.forEach((t) => { t.gens = Object.values(G).filter((g) => g.topic === t.id).map((g) => g.id); TOPICS.push(t); });
   const MERKE = {
@@ -621,7 +676,7 @@
     koerper: "Wolf: Imponierverhalten (aufrecht, Rute erhoben, größer wirken), Drohverhalten (Körper steif, Rute waagerecht, Ohren angelegt, knurren, Zähne zeigen), Demutsverhalten (Rute einziehen, auf den Rücken, Kehle zeigen: Unterwerfung, deshalb selten blutige Kämpfe). Bilder: A Imponieren, B Drohen, C Angst. Beim Hund verraten Ohren, Rute und Laute die Stimmung: Entspannung, Freude, Anspannung, Unterwerfung, Furcht, Spielaufforderung.",
     geruch: "Riechsinneszellen sitzen in der Riechschleimhaut der Nasenhöhle: Hund meist 220 Millionen (Fläche wie ein DIN-A4-Blatt), Mensch bis zu 10 Millionen (Fläche wie eine Briefmarke). Schnüffelatmung: bis zu 300-mal pro Minute einatmen, seitlich durch die Nasenlöcher ausatmen, so wird der Geruch nicht verdünnt. Kurzschnauzrassen (Mops) haben oft verengte Nasenöffnungen.",
     bedarf: "Hunde werden 10 bis 15 Jahre alt. Der Hund ist ein Rudeltier, braucht Erziehung (Hundeschule), geeignetes Futter, einen festen Schlafplatz, viel Auslauf, Gesellschaft und den Tierarzt (untersuchen, entwurmen, impfen). Junge Hunde brauchen Kontakt, alte mehr Ruhe. Kosten: Leine, Geschirr, Futter, Fellpflege, Spielzeug, Tierarzt, Hundesteuer. Hundekauf: Verantwortung, Haltung erlaubt?, Allergien, Hundezucht oder Tierheim. Rüde = männlicher Hund.",
-    katze: "Die Katze ist ein Schleichjäger (schleicht sich an und springt kurz), der Hund ein Hetzjäger. Katzen haben einziehbare Krallen (Geheimwaffe), sehen in der Dämmerung und nachts sehr gut (jeder Lichtstrahl wird doppelt genutzt), haben Tasthaare und bewegliche Ohren. Früher schützten sie die Getreidevorräte.",
+    katze: "Hund und Katze im Vergleich: Körperbau (beide Wirbeltiere; Hund lange Beine zum schnellen Laufen, Katze sehr bewegliche Wirbelsäule zum Ducken und Beine zum Anschleichen). Gebiss: beide Raubtiergebiss, Fleischfresser. Krallen: Hund nicht einziehbar und stumpf, Katze einziehbar und scharf. Fortbewegung: beide Zehengänger. Führender Sinn: Hund Geruchssinn und Hörsinn, Katze Sehsinn und Hörsinn. Jagd: Hund tagsüber, Hetzjäger, fängt die Beute mit den Zähnen; Katze nachts oder in der Dämmerung, Schleichjäger, fängt die Beute mit den Krallen. Sozial: Hund Rudeltier, Katze Einzelgänger beim Jagen, lebt aber gerne in Gruppen. Nutztier: Hund Jagd-, Lawinen-, Such-, Blinden-, Hüte-, Spür- und Wachhund; Katze Mäusefänger und Spieltier. Nachwuchs: beide säugen ihre Jungen. Abstammung: Hund vom Wolf, Katze von der Falbkatze aus Ägypten.",
   };
 
   // ---------- Probearbeit Biologie ----------
@@ -635,12 +690,13 @@
       ["Ein Welpe wird geboren", [["bio.welpe.reihe", 2], ["bio.welpe.reihe", 2], ["bio.welpe.fakt", 2], ["bio.welpe.fakt", 2]]],
       ["Vom Wolf zum Hund", [["bio.wolf.fakt", 2], ["bio.wolf.stimmt", 1], ["bio.wolf.stimmt", 1], ["bio.wolf.luecke", 2], ["bio.wolf.fakt", 2]]],
       ["Körpersprache", [["bio.koerper.bild", 2], ["bio.koerper.bild", 3], ["bio.koerper.fakt", 2], ["bio.koerper.stimmt", 1]]],
+      ["Hund und Katze im Vergleich", [["bio.tabelle", 1], ["bio.tabelle", 2], ["bio.vergleich", 2], ["bio.vergleich", 2], ["bio.tabelle.text", 3], ["bio.katze.stimmt", 1]]],
       ["Geruchssinn, Bedürfnisse und Hundehaltung", [["bio.geruch.zahl", 2], ["bio.geruch.fakt", 2], ["bio.bedarf.fakt", 2], ["bio.bedarf.stimmt", 1], ["bio.bedarf.luecke", 2]]],
     ];
     return parts.map(([title, ts], i) => ({ nr: i + 1, title, tasks: ts.map(([g, l]) => { const t = mk(g, l); if (t.kind === "text") t.pts = Math.max(t.pts, 2); return t; }) }));
   }
 
-  const api = { TYPEN, TYP_AUSSAGEN, STIMMT, LUECKEN, SKELETT, SKELETT_FAKTEN, GEBISS, GEBISS_FAKTEN, ZWECKE, POSEN, KOERPER_FAKTEN, KOERPER_STIMMT, BEDARF_FAKTEN, BEDARF_STIMMT, BEDARF_LUECKEN, GERUCH_ZAHLEN, GERUCH_FAKTEN, GERUCH_STIMMT, wolfSvg, ZAHNFORMEL, ZAHL_FRAGEN, WOLF_FAKTEN, WOLF_STIMMT, WOLF_LUECKEN, RASSEN, ARBEIT, HUENDIN, WELPE, WELPE_FAKTEN, KATZE_FAKTEN, KATZE_STIMMT, VERGLEICH, MERKE, norm, skelettSvg, gebissSvg, probearbeit };
+  const api = { TYPEN, TYP_AUSSAGEN, STIMMT, LUECKEN, SKELETT, SKELETT_FAKTEN, GEBISS, GEBISS_FAKTEN, ZWECKE, TABELLE, TABELLE_TEXT, POSEN, KOERPER_FAKTEN, KOERPER_STIMMT, BEDARF_FAKTEN, BEDARF_STIMMT, BEDARF_LUECKEN, GERUCH_ZAHLEN, GERUCH_FAKTEN, GERUCH_STIMMT, wolfSvg, ZAHNFORMEL, ZAHL_FRAGEN, WOLF_FAKTEN, WOLF_STIMMT, WOLF_LUECKEN, RASSEN, ARBEIT, HUENDIN, WELPE, WELPE_FAKTEN, KATZE_FAKTEN, KATZE_STIMMT, VERGLEICH, MERKE, norm, skelettSvg, gebissSvg, probearbeit };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.BIO = api;
 })(typeof self !== "undefined" ? self : this);
