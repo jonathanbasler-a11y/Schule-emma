@@ -20,7 +20,7 @@ const b = await chromium.launch();
 
 async function open(size = { width: 1180, height: 820 }, test = {}) {
   const ctx = await b.newContext({ viewport: size, hasTouch: true, serviceWorkers: "block" });
-  await ctx.addInitScript((t) => { window.__EMMA_TEST = Object.assign({ noSW: true, roundLen: 3, noFocus: true }, t); }, test);
+  await ctx.addInitScript((t) => { window.__EMMA_TEST = Object.assign({ noSW: true, noPlan: true, roundLen: 3, noFocus: true }, t); }, test);
   const p = await ctx.newPage();
   p.errors = [];
   p.on("pageerror", (e) => p.errors.push(String(e)));
@@ -161,7 +161,7 @@ const solveIn = (p, sel, idx, wrong) => p.evaluate(([sel, idx, wrong]) => {
 {
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => {
-    window.__EMMA_TEST = { noSW: true };
+    window.__EMMA_TEST = { noSW: true, noPlan: true };
     if (!sessionStorage.getItem("seed")) { sessionStorage.setItem("seed", "1"); localStorage.setItem("capy-mathe-v1", JSON.stringify({ v: 1, xp: 700, fach: "nw", scene: "onsenschnee", wear: ["bommel"], stickers: ["start"], box: [], exams: [{ d: 1, fach: "nw", pct: 88, txt: "2", got: 30, max: 34, seed: 5, per: [], byTopic: [], wrong: [] }], gens: {}, days: {}, flags: { winter1: true, xpBase: 700 }, set: { season: "winter", dateNw: "2026-11-23" }, stats: { tasks: 40, ok: 30, help: 2 } })); }
   });
   const p = await ctx.newPage(); p.errors = [];

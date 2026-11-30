@@ -406,3 +406,28 @@ table.stafel td.hi { background: var(--terra-soft); font-weight: 800; }
 .card.neu { margin: 10px 0; padding: 12px 14px; border-left: 5px solid var(--terra); }
 .card.neu p { margin: 0; }
 [hidden] { display: none !important; }
+
+/* Lernen lernen: Ziel-Fenster, Einschätzung, Wiederholen, ruhiger Abschluss */
+.sheetwrap { position: fixed; inset: 0; z-index: 60; background: rgba(60, 40, 25, .45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; animation: pop .2s ease-out; }
+.sheet { background: var(--card); border-radius: 26px 26px 18px 18px; padding: 20px 20px 16px; width: 100%; max-width: 560px; box-shadow: var(--shadow); max-height: 92vh; overflow-y: auto; }
+.sheeth { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.sheeth p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.sheet h3 { margin: 14px 0 8px; font-size: 17px; }
+.faces { display: flex; gap: 10px; }
+.face { flex: 1; border: 2px solid var(--line); background: var(--bg); border-radius: 16px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 76px; }
+.face span { font-size: 30px; line-height: 1; }
+.face small { color: var(--muted); font-size: 13px; }
+.face.sel { border-color: var(--terra); background: var(--terra-soft); }
+.goalchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gchip { border: 2px solid var(--line); background: var(--bg); border-radius: 99px; padding: 10px 16px; font-size: 16px; min-height: 46px; text-align: left; }
+.gchip.sel { border-color: var(--terra); background: var(--terra-soft); font-weight: 700; }
+.goalline { background: var(--senf-soft); border-radius: 12px; padding: 6px 12px; font-size: 15px; margin-bottom: 8px; }
+.demo .hint.sol { margin-top: 12px; }
+.calib { background: var(--sage-soft); border-radius: 14px; padding: 10px 14px; margin: 10px auto; max-width: 520px; text-align: left; }
+.reflect { margin: 12px auto 0; max-width: 520px; text-align: left; }
+.reflect h3 { margin: 0 0 8px; font-size: 17px; }
+.tip { color: var(--muted); font-size: 15px; margin: 12px 0 4px; }
+.enough { background: var(--senf-soft); border-radius: 16px; padding: 12px 16px; margin: 12px auto; max-width: 520px; display: flex; flex-direction: column; gap: 4px; }
+.big-act.rep { background: linear-gradient(135deg, var(--sage-soft), var(--card)); }
+.howto { margin: 10px 0; }
+.howto summary { cursor: pointer; font-weight: 700; }

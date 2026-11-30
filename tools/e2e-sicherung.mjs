@@ -17,7 +17,7 @@ let fails = 0;
 const check = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: "block", acceptDownloads: true });
-await ctx.addInitScript(() => { window.__EMMA_TEST = { noSW: true, noFocus: true }; });
+await ctx.addInitScript(() => { window.__EMMA_TEST = { noSW: true, noPlan: true, noFocus: true }; });
 const p = await ctx.newPage();
 p.errors = [];
 p.on("pageerror", (e) => p.errors.push(String(e)));

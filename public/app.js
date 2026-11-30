@@ -1,7 +1,7 @@
 // Capy & Mathe – Oberfläche: Start, Thema üben, Fehlerkiste, Probearbeit, Album, Einstellungen.
 (function () {
   "use strict";
-  const A = window.Aufgaben, C = window.Capy, N = window.NW || {}, BIO = window.BIO || {};
+  const A = window.Aufgaben, L = window.Lernen, C = window.Capy, N = window.NW || {}, BIO = window.BIO || {};
   const TEST = window.__EMMA_TEST || {};
   const KEY = "capy-mathe-v1";
   const ROUND = TEST.roundLen || 8;
@@ -15,8 +15,8 @@
   function fresh() {
     return {
       v: 1, xp: 0, fach: TEST.fach || "nw", gens: {}, box: [], exams: [], exam: null, stickers: [], wear: ["bommel", "schalstreifen"], scene: "onsenschnee",
-      days: {}, streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true, fach3: true },
-      set: { date: "2026-12-21", dateMusik: "2026-12-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
+      days: {}, mins: {}, meta: [], plan: { day: "", conf: 0, goal: "" }, next: "", streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true, fach3: true },
+      set: { date: "2026-12-21", dateMusik: "2026-12-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, goalMin: 15, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
     };
   }
   // Spielstand mehrfach sichern: Hauptschlüssel, zweite Kopie, IndexedDB-Spiegel, dazu eine Sicherungsdatei aus den Einstellungen
@@ -35,6 +35,13 @@
     o.stats = Object.assign(fresh().stats, s.stats && typeof s.stats === "object" ? s.stats : {});
     for (const k of ["box", "exams", "stickers", "wear"]) if (!Array.isArray(o[k])) o[k] = fresh()[k];
     for (const k of ["gens", "days", "flags"]) if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
+    if (!o.mins || typeof o.mins !== "object" || Array.isArray(o.mins)) o.mins = {};
+    if (!Array.isArray(o.meta)) o.meta = [];
+    o.meta = o.meta.filter((m) => m && typeof m === "object" && typeof m.pct === "number").slice(-60);
+    if (!o.plan || typeof o.plan !== "object" || Array.isArray(o.plan)) o.plan = { day: "", conf: 0, goal: "" };
+    if (typeof o.next !== "string" || !L.goalById(o.next)) o.next = "";
+    if (![0, 10, 15, 20, 30].includes(o.set.goalMin)) o.set.goalMin = 15;
+    for (const id of Object.keys(o.gens)) { const g = o.gens[id]; if (g && typeof g === "object" && g.rep && (typeof g.rep !== "object" || typeof g.rep.due !== "string")) delete g.rep; }
     if (!Array.isArray(o.set.key) || o.set.key.length !== 5 || o.set.key.some((x) => typeof x !== "number")) o.set.key = fresh().set.key;
     o.box = o.box.filter((b) => b && A.G[b.gen]);
     if (o.exam && (!o.exam.seed || !o.exam.start)) o.exam = null;
@@ -151,20 +158,27 @@
     { id: "note2", icon: "🏅", name: "Probearbeit: 2 oder besser", t: () => S.exams.some((e) => e.n <= 2) },
     { id: "note1", icon: "🏆", name: "Probearbeit: Note 1", t: () => S.exams.some((e) => e.n === 1) },
     { id: "kiste", icon: "📦", name: "Fehlerkiste geleert", t: () => !!S.flags.boxCleared },
-    { id: "serie3", icon: "🔥", name: "3 Tage am Stück", t: () => S.streak >= 3 },
+    { id: "serie3", icon: "📅", name: "3 Übungstage", t: () => L.practiceDays(S.days) >= 3 },
   ].concat(A.TOPICS.filter((t) => t.lern).map((t) => ({ id: "t_" + t.id, icon: t.icon, name: t.name + " – geschafft", t: () => topicPct(t) >= 75 })));
   function checkStickers() {
     const neu = [];
     for (const s of STICKERS) if (!S.stickers.includes(s.id) && s.t()) { S.stickers.push(s.id); neu.push(s); }
     const unlocked = [...C.OUTFITS.filter((o) => can(o) && o.xp > (S.flags.lastXpSeen || -1)), ...C.SCENES.filter((o) => can(o) && o.xp > (S.flags.lastXpSeen || -1))].filter((x) => x.xp > 0);
     S.flags.lastXpSeen = S.xp;
-    neu.forEach((s, i) => setTimeout(() => toast(`${s.icon} Neuer Sticker: ${s.name}`), 300 + i * 3100));
-    unlocked.forEach((u, i) => setTimeout(() => toast(`🎁 Freigeschaltet: ${u.name}`), 300 + (neu.length + i) * 3100));
+    let msgs = neu.map((s) => `${s.icon} Neuer Sticker: ${s.name}`).concat(unlocked.map((u) => `🎁 Freigeschaltet: ${u.name}`));
+    if (msgs.length > 2) msgs = [msgs[0], `✨ ${msgs.length - 1} weitere Neuigkeiten: schau ins Album und in „Orte & Outfits“`];
+    setTimeout(() => msgs.forEach((m) => toast(m)), 300);
   }
-  function toast(msg) {
+  // Meldungen kommen nacheinander, nie übereinander
+  const toastQ = []; let toastBusy = false;
+  function toast(msg) { toastQ.push(msg); if (!toastBusy) nextToast(); }
+  function nextToast() {
+    const msg = toastQ.shift();
+    if (msg == null) { toastBusy = false; return; }
+    toastBusy = true;
     const d = document.createElement("div"); d.className = "toast"; d.textContent = msg;
     document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("in"));
-    setTimeout(() => { d.classList.remove("in"); setTimeout(() => d.remove(), 400); }, 2600);
+    setTimeout(() => { d.classList.remove("in"); setTimeout(() => { d.remove(); nextToast(); }, 400); }, 2600);
   }
   const sound = (k) => { if (S.sound) try { C.sfx[k](); } catch (e) { /* kein Ton */ } };
 
@@ -206,7 +220,7 @@
       ${back ? `<button class="iconbtn" data-act="${back}" aria-label="Zurück">‹</button>` : `<div class="brand">${C.mochi("calm", [], 34)}<span>Capy &amp; Schule</span></div>`}
       ${title ? `<h1>${title}</h1>` : ""}
       <div class="topr">
-        <span class="chip" title="Tage am Stück">🔥 ${S.streak || 0}</span>
+        <span class="chip" title="Übungstage diese Woche">📅 ${L.weekDays(S.days, todayStr()).n}/7</span>
         <span class="chip" title="${CUR().n} (Übungspunkte)">${CUR().i} ${S.xp}</span>
         <button class="iconbtn music ${C.Lofi.on ? "on" : ""}" data-act="music" aria-label="Musik an oder aus">${C.Lofi.on ? "♫" : "♪"}</button>
       </div></header>`;
@@ -221,7 +235,7 @@
     const d = daysLeft(S.fach), ARB = FACH[S.fach].arb, leer = topicsOf(S.fach).length === 0;
     const base = d == null ? "" : d > 1 ? `Noch <b>${d} Tage</b> bis zur ${ARB}` : d === 1 ? `<b>Morgen</b> ist die ${ARB} – du schaffst das!` : d === 0 ? `<b>Heute</b> ist die ${ARB}. Viel Glück! 🍀` : "Die Arbeit ist geschafft – üben hält dich fit.";
     const cd = base;
-    const boxN = S.box.length;
+    const boxN = S.box.length, dueN = dueGens().length;
     // Mein Weg zur Eins: bester Stand der Probearbeiten im Fach, dazu ein kleiner Tagesplan
     const exF = S.exams.filter((e) => (e.fach || "mathe") === S.fach), best = exF.length ? exF.reduce((a, e) => (e.pct > a.pct ? e : a)) : null, key1 = S.set.key[0], todayN = S.days[dayKey()] || 0;
     const examToday = exF.some((e) => dayKey(new Date(e.d)) === dayKey());
@@ -244,6 +258,7 @@
         <button class="big-act exam" data-act="examIntro"><span class="ico">📝</span><span><b>Probearbeit schreiben</b><small>${S.set.examMin} Minuten, mit Note – wie in der Schule</small></span></button>
         <button class="big-act box" data-act="box" ${boxN ? "" : "disabled"}><span class="ico">📦</span><span><b>Fehlerkiste${boxN ? ` (${boxN})` : ""}</b><small>${boxN ? "Deine Fehler nochmal üben" : "Noch leer – super!"}</small></span></button>
         <button class="big-act mix" data-act="mix"><span class="ico">🍵</span><span><b>Gemischte Runde</b><small>${ROUND} Aufgaben aus allen Themen</small></span></button>
+        <button class="big-act rep" data-act="rep" ${dueN ? "" : "disabled"}><span class="ico">🔁</span><span><b>Heute wiederholen${dueN ? ` (${dueN})` : ""}</b><small>${dueN ? "Das ist heute dran, damit es hängen bleibt" : "Heute ist nichts fällig – super!"}</small></span></button>
       </section>
       <h2 class="sec" ${leer ? "hidden" : ""}>${FACH[S.fach].head}</h2>
       <section class="topics" ${leer ? "hidden" : ""}>${topicsOf(S.fach).map((t) => `<button class="tcard ${t.lern ? "" : "extra"}" data-act="topic" data-v="${t.id}"><span class="ticon">${t.icon}</span><span class="tname">${t.name}${t.lern ? "" : "<small>nicht auf dem Lernzettel</small>"}</span>${ring(topicPct(t))}</button>`).join("")}</section>
@@ -280,26 +295,62 @@
       <ul class="skills">${t.gens.map((id) => { const g = S.gens[id], p = Math.round(genScore(id) * 100); const lv = g ? A.G[id].lvls.indexOf(g.lvl) : 0; return `<li><button data-act="startGen" data-v="${id}"><span class="sname">${A.G[id].name}</span><span class="slvl" title="Stufe">${A.G[id].lvls.map((_, i) => `<i class="${i <= lv && g ? "on" : ""}">${DOTS[Math.min(i, 2)]}</i>`).join("")}</span><span class="bar"><i style="width:${p}%"></i></span></button></li>`; }).join("")}</ul></main>`;
   }
 
+  // ---------- Planen: kleines Ziel-Fenster vor der ersten Runde des Tages ----------
+  const withPlan = (fn) => (TEST.noPlan || S.plan.day === todayStr() ? fn() : planSheet(fn));
+  function planSheet(fn) {
+    const el = document.createElement("div");
+    el.id = "plan"; el.className = "sheetwrap";
+    let conf = 0, goal = S.next || "selbst";
+    const draw = () => {
+      el.innerHTML = `<div class="sheet" role="dialog" aria-label="Dein Ziel">
+        <div class="sheeth">${C.mochi("calm", S.wear, 70)}<div><h2>Dein Ziel für heute</h2><p>Zwei kurze Fragen, dann geht's los.</p></div></div>
+        <h3>Wie sicher fühlst du dich?</h3>
+        <div class="faces">${[[1, "😟", "unsicher"], [2, "🙂", "geht so"], [3, "😎", "sicher"]].map(([v, f, t]) => `<button class="face ${conf === v ? "sel" : ""}" data-p="conf" data-v="${v}"><span>${f}</span><small>${t}</small></button>`).join("")}</div>
+        <h3>Was nimmst du dir vor?</h3>
+        <div class="goalchips">${L.GOALS.map((g) => `<button class="gchip ${goal === g.id ? "sel" : ""}" data-p="goal" data-v="${g.id}">${g.text}</button>`).join("")}</div>
+        <div class="btns"><button class="btn soft" data-p="skip">Heute ohne</button><button class="btn main" data-p="go">Los! ›</button></div></div>`;
+    };
+    el.onclick = (e) => {
+      const b = e.target.closest("[data-p]");
+      if (!b) return;
+      const p = b.dataset.p;
+      if (p === "conf") conf = Number(b.dataset.v);
+      if (p === "goal") goal = b.dataset.v;
+      if (p === "conf" || p === "goal") return draw();
+      S.plan = p === "skip" ? { day: todayStr(), conf: 0, goal: "" } : { day: todayStr(), conf, goal };
+      save(); el.remove(); fn();
+    };
+    draw(); document.body.appendChild(el);
+  }
+
   // ---------- Übungsrunde ----------
   function startPractice(mode, opt) {
-    P = { mode, topic: opt && opt.topic, gen: opt && opt.gen, i: 0, res: [], xp: 0, cur: null, recent: [] };
+    P = { mode, topic: opt && opt.topic, gen: opt && opt.gen, i: 0, res: [], xp: 0, cur: null, recent: [], t0: Date.now(), hints: 0 };
+    if (mode === "rep") { P.pool = A.shuffle ? A.shuffle(dueGens()) : dueGens(); if (!P.pool.length) { mode = P.mode = "mix"; } }
+    // Planen: Einschätzung und Ziel gelten für die erste Runde nach dem Ziel-Fenster
+    const pl = S.plan;
+    P.goal = pl.day === todayStr() && L.goalById(pl.goal) ? pl.goal : "";
+    P.conf = pl.day === todayStr() && !pl.used ? pl.conf || 0 : 0;
+    pl.used = true;
     if (mode === "box") P.queue = S.box.slice().sort((a, b) => (a.t || 0) - (b.t || 0)).slice(0, ROUND).map((b) => b.gen);
-    P.total = mode === "box" ? P.queue.length : ROUND;
+    P.total = mode === "box" ? P.queue.length : mode === "rep" ? Math.min(ROUND, P.pool.length * 3) : ROUND;
     nextTask();
     go("practice");
   }
   function pickGen() {
     if (P.mode === "gen") return P.gen;
     if (P.mode === "box") return P.queue[P.i];
+    if (P.mode === "rep") return P.pool[P.i % P.pool.length];
     let pool;
     if (P.mode === "topic") pool = topicById(P.topic).gens;
     else pool = topicsOf(S.fach).filter((t) => t.lern).flatMap((t) => t.gens);
     // schwächere Bereiche öfter, gerade Geübtes seltener
-    const w = pool.map((id) => (P.recent.includes(id) ? 0.15 : 1) * (1.4 - genScore(id)));
+    const w = pool.map((id) => (P.recent.includes(id) ? 0.15 : 1) * (1.4 - genScore(id)) * (S.gens[id] && L.isDue(S.gens[id].rep, todayStr()) ? 2 : 1));
     let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
     for (; i < pool.length - 1; i++) { r -= w[i]; if (r <= 0) break; }
     return pool[i];
   }
+  const dueGens = () => topicsOf(S.fach).flatMap((t) => t.gens).filter((id) => S.gens[id] && L.isDue(S.gens[id].rep, todayStr()));
   const seenQ = []; // zuletzt gestellte Fragen dieser Sitzung
   function nextTask() {
     const id = TEST.forceGen && P.mode !== "box" ? TEST.forceGen : pickGen();
@@ -314,6 +365,11 @@
       seenQ.unshift(key(t)); if (seenQ.length > 60) seenQ.length = 60;
     }
     P.cur = { t, tries: 0, help: 0, done: false };
+    const gg = S.gens[id];
+    if (gg && gg.demo === lvl && P.mode !== "box" && !TEST.noPlan) {
+      gg.demo = 0;
+      try { const ex = A.make(id, lvl, rndSeed()); if (ex && ex.solution) P.cur.demo = { q: ex.q, sol: ex.solution }; } catch (e) { /* ohne Beispiel weiter */ }
+    }
   }
   function addToBox(t) {
     let b = S.box.find((x) => x.gen === t.gen);
@@ -330,14 +386,16 @@
 
   function vPractice() {
     const c = P.cur, t = c.t, top = topicById(t.topic);
+    if (c.demo && !c.demoSeen) return vDemo(c, top);
     const dots = Array.from({ length: P.total }, (_, i) => `<i class="${i < P.res.length ? (P.res[i] ? "ok" : "bad") : i === P.i ? "now" : ""}"></i>`).join("");
     const mood = c.done ? (c.ok ? "happy" : "think") : c.help ? "think" : "calm";
     const say = c.say || (P.mode === "box" ? "Die hier war beim letzten Mal knifflig. Ganz in Ruhe!" : t.kind === "written" ? "Mach zuerst einen Überschlag – das hilft beim Kontrollieren." : "Du schaffst das. Ich bin da, wenn du Hilfe brauchst.");
-    return topbar(P.mode === "box" ? "📦 Fehlerkiste" : top.icon + " " + top.name, "quit") + `<main class="practice">
+    return topbar(P.mode === "box" ? "📦 Fehlerkiste" : P.mode === "rep" ? "🔁 Wiederholen" : top.icon + " " + top.name, "quit") + `<main class="practice">
       <div class="progress">${dots}</div>
       <div class="pgrid">
         <aside class="side">${C.mochi(mood, S.wear, 120)}<div class="bubble small">${say}</div></aside>
         <article class="card task" data-k="p">
+          ${P.goal ? `<div class="goalline">🎯 ${esc(L.goalById(P.goal).text)}</div>` : ""}
           <div class="tmeta">${A.G[t.gen].name} <span class="lvl">${DOTS[Math.min(A.G[t.gen].lvls.indexOf(t.lvl), 2)]}</span></div>
           <div class="q">${t.q}</div>
           ${renderInput(t, "p")}
@@ -346,6 +404,14 @@
           ${c.msg && !c.done ? `<div class="fb warn">${c.msg}</div>` : ""}
         </article>
       </div></main>`;
+  }
+  function vDemo(c, top) {
+    return topbar(top.icon + " " + top.name, "quit") + `<main class="practice"><div class="pgrid">
+      <aside class="side">${C.mochi("happy", S.wear, 120)}<div class="bubble small">Du bist eine Stufe weiter! Erst schauen wir uns ein Beispiel an.</div></aside>
+      <article class="card task demo"><div class="tmeta">So geht's – ein Beispiel</div>
+        <div class="q">${c.demo.q}</div><div class="hint sol"><b>Lösungsweg</b> ${c.demo.sol}</div>
+        <p class="small">Lies es in Ruhe. Gleich bist du dran, mit einer ähnlichen Aufgabe.</p>
+        <div class="btns"><button class="btn main" data-act="demoOk">Verstanden, ich probier's ›</button></div></article></div></main>`;
   }
   function feedback(c) {
     const t = c.t;
@@ -390,10 +456,12 @@
     S.stats.tasks++; g.n++;
     S.days[dayKey()] = (S.days[dayKey()] || 0) + 1;
     const lv = A.G[t.gen].lvls;
+    g.rep = L.update(g.rep, c.ok && clean, todayStr());
+    if (c.help) P.hints++;
     if (c.ok) S.stats.ok++;
     if (c.ok && clean) {
       g.ok++; g.st++;
-      if (g.st >= 2 && lv.indexOf(g.lvl) < lv.length - 1) { g.lvl = lv[lv.indexOf(g.lvl) + 1]; g.st = 0; c.say = "Stark! Ab jetzt wird es ein bisschen kniffliger. ✨"; }
+      if (g.st >= 2 && lv.indexOf(g.lvl) < lv.length - 1) { g.lvl = lv[lv.indexOf(g.lvl) + 1]; g.st = 0; g.demo = g.lvl; c.say = "Stark! Ab jetzt wird es ein bisschen kniffliger. ✨"; }
       P.xp += 10; S.xp += 10;
       if (P.mode === "box") { if (boxSolved(t)) c.say = "Die ist raus aus der Fehlerkiste! 🎉"; else c.say = "Richtig! Noch einmal, dann ist sie raus aus der Kiste."; }
     } else {
@@ -407,16 +475,33 @@
     P.res.push(c.ok && clean);
     save(); checkStickers();
   }
+  // Prüfen: Rundenende festhalten (Einschätzung gegen Ergebnis, Übungszeit, Tagesziel)
+  function endRound() {
+    const ok = P.res.filter(Boolean).length, n = P.res.length, day = todayStr();
+    P.pct = n ? Math.round((ok / n) * 100) : 0;
+    const min = TEST.fakeMin != null ? TEST.fakeMin : Math.min(20, (Date.now() - P.t0) / 60000);
+    S.mins[day] = Math.round(((S.mins[day] || 0) + min) * 10) / 10;
+    S.meta = L.pushMeta(S.meta, { d: day, conf: P.conf || 0, pct: P.pct, hints: P.hints || 0, n, mode: P.mode }, 60);
+    P.goalHit = S.set.goalMin > 0 && S.mins[day] >= S.set.goalMin && S.flags.goalDay !== day;
+    if (P.goalHit) S.flags.goalDay = day;
+    save();
+  }
   function vRoundEnd() {
     const ok = P.res.filter(Boolean).length, n = P.res.length;
+    const cal = P.conf ? L.calib(P.conf, P.pct) : null;
+    const FACES = ["", "😟", "🙂", "😎"], FNAME = ["", "unsicher", "geht so", "sicher"];
     const mood = ok / n >= 0.75 ? "proud" : ok / n >= 0.5 ? "happy" : "calm";
     return topbar("Runde geschafft", "home") + `<main class="end">
       <div class="card center">${C.mochi(mood, S.wear, 170)}
         <h2>${ok} von ${n} auf Anhieb richtig</h2>
         <p class="xp">+${P.xp} ${CUR().i}</p>
         <p>${ok === n ? "Wow, alles richtig! Mochi springt vor Freude ins Wasser." : ok / n >= 0.5 ? "Gut gemacht! Die Fehler wandern in die Fehlerkiste – da üben wir sie nochmal." : "Das war eine knifflige Runde. Schau dir die Fehlerkiste an – so lernst du am meisten."}</p>
+        ${cal ? `<p class="calib">${FACES[P.conf]} Du hast dich <b>${FNAME[P.conf]}</b> gefühlt. Ergebnis: <b>${P.pct} %</b>.<br>${esc(cal.text)}</p>` : ""}
+        <div class="reflect"><h3>Was hilft dir beim nächsten Mal?</h3><div class="goalchips">${L.HELPS.map((h) => `<button class="gchip ${S.next === h.id ? "sel" : ""}" data-act="helpnext" data-v="${h.id}">${h.text}</button>`).join("")}</div></div>
+        <p class="tip">💡 ${esc(L.tip(Math.floor(Date.now() / 864e5)))}</p>
         <p class="quote">„${esc(C.pick(C.MUT))}“</p>
-        <div class="btns"><button class="btn soft" data-act="home">Zur Übersicht</button>${S.box.length ? `<button class="btn soft" data-act="box">📦 Fehlerkiste (${S.box.length})</button>` : ""}<button class="btn main" data-act="again">Noch eine Runde</button></div>
+        ${P.goalHit ? `<div class="enough"><b>Das reicht für heute 🌙</b><span>Du hast dein Tagesziel von ${S.set.goalMin} Minuten geschafft. Mochi macht jetzt Pause. Du darfst aber gern noch eine Runde machen.</span></div>` : ""}
+        <div class="btns"><button class="btn ${P.goalHit ? "main" : "soft"}" data-act="home">${P.goalHit ? "Für heute fertig" : "Zur Übersicht"}</button>${S.box.length ? `<button class="btn soft" data-act="box">📦 Fehlerkiste (${S.box.length})</button>` : ""}<button class="btn ${P.goalHit ? "soft" : "main"}" data-act="again">Noch eine Runde</button></div>
       </div></main>`;
   }
 
@@ -626,6 +711,7 @@
     S.exams.push(ex);
     S.xp += Math.round(got * 3);
     markDay();
+    S.days[dayKey()] = (S.days[dayKey()] || 0) + 1;
     S.exam = null; save();
     checkStickers();
     view = { name: "examResult", idx: S.exams.length - 1 };
@@ -706,9 +792,15 @@
         <label class="row2">Farben <select data-set="theme">${[["auto", "automatisch (abends dunkel)"], ["hell", "hell"], ["dunkel", "dunkel"]].map(([v, n]) => `<option value="${v}" ${S.set.theme === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       </div>
       <div class="card"><h2>Für Eltern</h2>
+        <label class="row2">Tagesziel (Übungsminuten, danach kommt ein ruhiger Abschluss) <select data-set="goalMin">${[0, 10, 15, 20, 30].map((m) => `<option value="${m}" ${S.set.goalMin === m ? "selected" : ""}>${m ? m + " Minuten" : "aus"}</option>`).join("")}</select></label>
         <label class="row2">Dauer der Probearbeit <select data-set="examMin">${[30, 45, 60, 90].map((m) => `<option value="${m}" ${S.set.examMin === m ? "selected" : ""}>${m} Minuten</option>`).join("")}</select></label>
         <div class="row2">Notenschlüssel (Prozent ab …)<span class="keys">${[1, 2, 3, 4, 5].map((n, i) => `<label>${n}: <input type="number" min="0" max="100" data-key="${i}" value="${k[i]}"></label>`).join("")}</span></div>
         <p class="small">Übliche Grenzen am Gymnasium; jede Lehrkraft macht es etwas anders. Die Note in der App ist deshalb immer eine Schätzung.</p>
+        <h3>Einschätzung und Ergebnis</h3>
+        ${S.meta.some((m) => m.conf) ? `<table class="tab wide"><tr><th>Tag</th><th>Gefühl vorher</th><th>Ergebnis</th><th>Tipps genutzt</th></tr>${S.meta.filter((m) => m.conf).slice(-10).reverse().map((m) => `<tr><td>${esc(dm(m.d))}</td><td>${["", "😟 unsicher", "🙂 geht so", "😎 sicher"][m.conf]}</td><td>${m.pct} %</td><td>bei ${m.hints || 0} von ${m.n || 0}</td></tr>`).join("")}</table>` : "<p class=\"small\">Noch keine Einträge. Sie entstehen, wenn das Kind vor der ersten Runde des Tages sein Gefühl wählt.</p>"}
+        <details class="howto"><summary>Wie wir hier lernen</summary>
+          <p class="small">Das Kind wird nicht nach „Lerntypen“ eingeteilt, denn dafür gibt es kaum Belege. Die App nutzt stattdessen, was nachweislich hilft: selbst abfragen statt nur lesen, in Abständen wiederholen (nach 1, 3, 7 und 14 Tagen), Aufgaben mischen und erst ein Beispiel sehen, dann selbst probieren.</p>
+          <p class="small">Vor der ersten Runde des Tages setzt sich das Kind ein kleines Ziel und schätzt sich ein. Danach sieht es, ob die Einschätzung gepasst hat. So lernt es, wie es lernt. Die App kennt keine Bestenlisten, bestraft keine ausgelassenen Tage und schickt nichts an Dritte. Alles bleibt auf diesem Gerät.</p></details>
         <h3>Probearbeiten</h3>
         ${S.exams.length ? `<table class="tab wide"><tr><th>Datum</th><th>Punkte</th><th>Note</th><th></th></tr>${S.exams.map((e, i) => `<tr><td>${new Date(e.d).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })} ${new Date(e.d).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</td><td>${fmtP(e.got)} / ${e.max}</td><td><b>${esc(e.txt)}</b></td><td><button class="btn tiny" data-act="examView" data-v="${i}">ansehen</button></td></tr>`).reverse().join("")}</table>` : "<p>Noch keine Probearbeit geschrieben.</p>"}
         <h3>Themen</h3>
@@ -747,15 +839,18 @@
       case "home": go("home"); break;
       case "fach": if (v === "nw" || v === "mathe" || v === "bio" || v === "musik") { S.fach = v; save(); render(); } break;
       case "topic": go("topic", { topic: v }); break;
-      case "startTopic": startPractice("topic", { topic: v }); break;
-      case "startGen": startPractice("gen", { gen: v }); break;
-      case "mix": startPractice("mix"); break;
+      case "startTopic": withPlan(() => startPractice("topic", { topic: v })); break;
+      case "startGen": withPlan(() => startPractice("gen", { gen: v })); break;
+      case "mix": withPlan(() => startPractice("mix")); break;
+      case "rep": if (dueGens().length) withPlan(() => startPractice("rep")); break;
+      case "demoOk": P.cur.demoSeen = true; render(); break;
+      case "helpnext": S.next = v; save(); render(); break;
       case "box": if (S.box.length) startPractice("box"); break;
       case "again": startPractice(P.mode === "box" && !S.box.length ? "mix" : P.mode, { topic: P.topic, gen: P.gen }); break;
       case "quit": if (P && P.res.length && !confirm("Runde abbrechen? Bisherige Ergebnisse bleiben gespeichert.")) return; go(P && P.mode === "topic" ? "topic" : P && P.mode === "gen" ? "topic" : "home", { topic: P && (P.topic || (P.gen && A.G[P.gen].topic)) }); break;
       case "help": { const c = P.cur; if (c.help <= c.t.hints.length) { const inp = readInput(c.t, $(".task")); c.help++; c.say = c.help > c.t.hints.length ? "Schau dir den Weg in Ruhe an. Dann probier es selbst." : "Hier ist ein Tipp für dich."; render(); restoreInput(c.t, inp); } break; }
       case "check": doCheck(); break;
-      case "next": P.i++; if (P.i >= P.total) { go("roundEnd"); } else { nextTask(); render(); window.scrollTo(0, 0); } break;
+      case "next": P.i++; if (P.i >= P.total) { endRound(); go("roundEnd"); } else { nextTask(); render(); window.scrollTo(0, 0); } break;
       case "opt": { const box = b.closest(".opts"); $$(".opt", box).forEach((o) => o.classList.toggle("sel", o === b)); sound("tap"); if (view.name === "exam") examSaveAnswers(); break; }
       case "ord": { const w = b.closest(".orderwrap"), seq = JSON.parse(w.dataset.seq), n = Number(v); if (!seq.includes(n)) { seq.push(n); w.dataset.seq = JSON.stringify(seq); drawSeq(w); sound("tap"); if (view.name === "exam") examSaveAnswers(); } break; }
       case "ordReset": { const w = b.closest(".orderwrap"); w.dataset.seq = "[]"; drawSeq(w); if (view.name === "exam") examSaveAnswers(); break; }
@@ -815,6 +910,7 @@
       if (k === "dateBio") S.set.dateBio = x.value || "";
       if (k === "dateMusik") S.set.dateMusik = x.value || "";
       if (k === "examMin") S.set.examMin = Number(x.value);
+      if (k === "goalMin") S.set.goalMin = Number(x.value);
       if (k === "theme") { S.set.theme = x.value; applyTheme(); }
       if (k === "season") { S.set.season = x.value; applyTheme(); render(); }
       if (k === "snow") { S.set.snow = x.checked; applyTheme(); }
@@ -834,5 +930,5 @@
   render();
   checkStickers();
   if ("serviceWorker" in navigator && location.protocol !== "file:" && !TEST.noSW) navigator.serviceWorker.register("sw.js").catch(() => {});
-  window.__EMMA = { get S() { return S; }, A, C, go, get view() { return view; }, get P() { return P; }, get EX() { return EX; }, save, render, submitExam };
+  window.__EMMA = { get S() { return S; }, A, C, go, get view() { return view; }, get P() { return P; }, get EX() { return EX; }, save, render, submitExam, skipSave: (v) => { skipSave = !!v; } };
 })();
