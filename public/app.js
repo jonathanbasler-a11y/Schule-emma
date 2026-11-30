@@ -15,8 +15,8 @@
   function fresh() {
     return {
       v: 1, xp: 0, fach: TEST.fach || "nw", gens: {}, box: [], exams: [], exam: null, stickers: [], wear: ["bommel", "schalstreifen"], scene: "onsenschnee",
-      days: {}, streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true },
-      set: { date: "2026-11-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
+      days: {}, streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true },
+      set: { date: "2026-12-09", dateLzk: "2026-12-21", dateMusik: "2026-12-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
     };
   }
   // Spielstand mehrfach sichern: Hauptschlüssel, zweite Kopie, IndexedDB-Spiegel, dazu eine Sicherungsdatei aus den Einstellungen
@@ -38,7 +38,7 @@
     if (!Array.isArray(o.set.key) || o.set.key.length !== 5 || o.set.key.some((x) => typeof x !== "number")) o.set.key = fresh().set.key;
     o.box = o.box.filter((b) => b && A.G[b.gen]);
     if (o.exam && (!o.exam.seed || !o.exam.start)) o.exam = null;
-    if (!["mathe", "nw", "bio"].includes(o.fach)) o.fach = "nw";
+    if (!["mathe", "nw", "bio", "musik"].includes(o.fach)) o.fach = "nw";
     // neues Fach Biologie: beim ersten Start mit diesem Fach einmal auf Biologie umschalten
     if (!o.flags.bio1) { o.flags.bio1 = true; if (!TEST.fach) o.fach = "bio"; }
     if (o.set.season !== "winter" && o.set.season !== "herbst") o.set.season = "winter";
@@ -51,6 +51,10 @@
     if (typeof o.set.dateBio !== "string" || (o.set.dateBio && !/^\d{4}-\d{2}-\d{2}$/.test(o.set.dateBio))) o.set.dateBio = "";
     // Termin der Bio-Arbeit: einmal der 4.12. als Standard (danach frei änderbar, auch leer)
     if (!o.flags.bioDate) { o.flags.bioDate = true; if (!o.set.dateBio) o.set.dateBio = "2026-12-04"; }
+    // Mathe-Stoff vom 9.11. ist im Archiv; neue Termine: Mathe 9.12., LZK 21.12., Musik 9.12. (einmalig als Vorgabe, danach frei änderbar)
+    const dOk = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (!o.flags.fach2) { o.flags.fach2 = true; if (!dOk(o.set.date) || o.set.date === "2026-11-09") o.set.date = "2026-12-09"; if (!dOk(o.set.dateLzk)) o.set.dateLzk = "2026-12-21"; if (!dOk(o.set.dateMusik)) o.set.dateMusik = "2026-12-09"; }
+    for (const k of ["dateLzk", "dateMusik"]) if (typeof o.set[k] !== "string" || (o.set[k] && !dOk(o.set[k]))) o.set[k] = "";
     if (o.exam && !["nw", "bio"].includes(o.exam.fach)) o.exam.fach = "mathe";
     if (typeof o.xp !== "number" || !isFinite(o.xp)) o.xp = 0;
     // Themen-Sets: ihre Punkte zählen ab dem Stand beim ersten Start dieser Version (so gibt es auch bei vielen Punkten Neues zu sammeln)
@@ -116,7 +120,9 @@
     S.days[k] = (S.days[k] || 0);
   }
   function daysLeft(f) {
-    const ds = f === "nw" ? S.set.dateNw : f === "bio" ? S.set.dateBio : S.set.date;
+    return daysTo(f === "nw" ? S.set.dateNw : f === "bio" ? S.set.dateBio : f === "musik" ? S.set.dateMusik : S.set.date);
+  }
+  function daysTo(ds) {
     if (!ds) return null;
     const t = new Date(ds + "T08:00:00");
     if (isNaN(t)) return null;
@@ -131,7 +137,7 @@
   const topicById = (id) => A.TOPICS.find((t) => t.id === id);
   const topicsOf = (f) => A.TOPICS.filter((t) => (t.fach || "mathe") === f);
   const probeParts = (f, seed) => (f === "nw" ? N.probearbeit(seed) : f === "bio" ? BIO.probearbeit(seed) : A.probearbeit(seed));
-  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-Arbeit", head: "Themen vom Lernzettel" } };
+  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-Arbeit", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Neue Themen für die Mathe-Arbeit am 9.12. und die LZK am 21.12. kommen bald. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht", neu: "Hier kommt bald der Stoff für die Musik-Arbeit am 9.12. Schick mir die Hefteinträge und Arbeitsblätter, dann baue ich Aufgaben dazu." } };
 
   // ---------- Sticker und Belohnungen ----------
   const STICKERS = [
@@ -211,8 +217,10 @@
 
   // ---------- Start ----------
   function vHome() {
-    const d = daysLeft(S.fach), ARB = FACH[S.fach].arb;
-    const cd = d == null ? "" : d > 1 ? `Noch <b>${d} Tage</b> bis zur ${ARB}` : d === 1 ? `<b>Morgen</b> ist die ${ARB} – du schaffst das!` : d === 0 ? `<b>Heute</b> ist die ${ARB}. Viel Glück! 🍀` : "Die Arbeit ist geschafft – üben hält dich fit.";
+    const d = daysLeft(S.fach), ARB = FACH[S.fach].arb, leer = topicsOf(S.fach).length === 0;
+    const dl = S.fach === "mathe" ? daysTo(S.set.dateLzk) : null, lzk = dl != null && dl >= 0 ? ` · LZK in <b>${dl} T.</b>` : "";
+    const base = d == null ? "" : d > 1 ? `Noch <b>${d} Tage</b> bis zur ${ARB}` : d === 1 ? `<b>Morgen</b> ist die ${ARB} – du schaffst das!` : d === 0 ? `<b>Heute</b> ist die ${ARB}. Viel Glück! 🍀` : "Die Arbeit ist geschafft – üben hält dich fit.";
+    const cd = base + (base && lzk ? lzk : lzk ? lzk.replace(/^ · /, "") : "");
     const boxN = S.box.length;
     // Mein Weg zur Eins: bester Stand der Probearbeiten im Fach, dazu ein kleiner Tagesplan
     const exF = S.exams.filter((e) => (e.fach || "mathe") === S.fach), best = exF.length ? exF.reduce((a, e) => (e.pct > a.pct ? e : a)) : null, key1 = S.set.key[0], todayN = S.days[dayKey()] || 0;
@@ -228,16 +236,17 @@
         </div>
         <div class="countdown">${cd}</div>
       </section>
-      ${S.fach !== "mathe" ? goal : ""}
-      <nav class="fachtabs" aria-label="Fach wählen">${["bio", "nw", "mathe"].map((f) => `<button class="${S.fach === f ? "on" : ""}" data-act="fach" data-v="${f}" aria-label="${FACH[f].name}">${FACH[f].icon} ${FACH[f].tab}</button>`).join("")}</nav>
-      <section class="acts">
+      ${S.fach !== "mathe" && !leer ? goal : ""}
+      <nav class="fachtabs" aria-label="Fach wählen">${["bio", "nw", "mathe", "musik"].map((f) => `<button class="${S.fach === f ? "on" : ""}" data-act="fach" data-v="${f}" aria-label="${FACH[f].name}">${FACH[f].icon} ${FACH[f].tab}</button>`).join("")}</nav>
+      ${FACH[S.fach].neu ? `<section class="card neu"><p>${FACH[S.fach].neu}</p></section>` : ""}
+      <section class="acts" ${leer ? "hidden" : ""}>
         ${running}
         <button class="big-act exam" data-act="examIntro"><span class="ico">📝</span><span><b>Probearbeit schreiben</b><small>${S.set.examMin} Minuten, mit Note – wie in der Schule</small></span></button>
         <button class="big-act box" data-act="box" ${boxN ? "" : "disabled"}><span class="ico">📦</span><span><b>Fehlerkiste${boxN ? ` (${boxN})` : ""}</b><small>${boxN ? "Deine Fehler nochmal üben" : "Noch leer – super!"}</small></span></button>
         <button class="big-act mix" data-act="mix"><span class="ico">🍵</span><span><b>Gemischte Runde</b><small>${ROUND} Aufgaben aus allen Themen</small></span></button>
       </section>
-      <h2 class="sec">${FACH[S.fach].head}</h2>
-      <section class="topics">${topicsOf(S.fach).map((t) => `<button class="tcard ${t.lern ? "" : "extra"}" data-act="topic" data-v="${t.id}"><span class="ticon">${t.icon}</span><span class="tname">${t.name}${t.lern ? "" : "<small>nicht auf dem Lernzettel</small>"}</span>${ring(topicPct(t))}</button>`).join("")}</section>
+      <h2 class="sec" ${leer ? "hidden" : ""}>${FACH[S.fach].head}</h2>
+      <section class="topics" ${leer ? "hidden" : ""}>${topicsOf(S.fach).map((t) => `<button class="tcard ${t.lern ? "" : "extra"}" data-act="topic" data-v="${t.id}"><span class="ticon">${t.icon}</span><span class="tname">${t.name}${t.lern ? "" : "<small>nicht auf dem Lernzettel</small>"}</span>${ring(topicPct(t))}</button>`).join("")}</section>
       <nav class="foot">
         <button data-act="album">🌟 Sticker-Album</button>
         <button data-act="cozy">🛋️ Orte &amp; Outfits</button>
@@ -536,7 +545,7 @@
       <div class="row">${C.mochi("calm", S.wear.concat(["brille"]).filter((v, i, a) => a.indexOf(v) === i), 130)}<div>
       <h2>Wie eine echte Klassenarbeit</h2>
       <ul class="plain"><li>⏱️ <b>${S.set.examMin} Minuten</b> Zeit. Die Uhr läuft weiter, auch wenn du die App kurz verlässt.</li>
-      <li>${S.fach === "bio" ? "📄 7 Aufgabengruppen wie auf deinen Arbeitsblättern und im Buch: der Hund als Säugetier, Skelett und Gebiss (beschriften), Hunderassen und Hundearbeit, ein Welpe wird geboren, vom Wolf zum Hund, Körpersprache (Wolf A, B, C) sowie Geruchssinn, Bedürfnisse und Hundehaltung." : S.fach === "nw" ? "📄 5 Aufgabengruppen wie auf deinen Arbeitsblättern: Sonnensystem und Planeten, Sterne und Monde, ein Tag auf der ISS und das Gradnetz der Erde (beschriften, ankreuzen, Lückentext, Rechnen)." : "📄 10 Aufgaben wie im Buch-Test auf Seite 37: Zahlenstrahl, Zahlwörter, Runden, Kopfrechnen, schriftlich rechnen, Platzhalter, Sachaufgaben, römische Zahlen, Zweiersystem, Diagramme, Fachbegriffe."}</li>
+      <li>${S.fach === "bio" ? "📄 8 Aufgabengruppen wie auf deinen Arbeitsblättern und im Buch: der Hund als Säugetier, Skelett und Gebiss (beschriften), Hunderassen und Hundearbeit, ein Welpe wird geboren, vom Wolf zum Hund, Körpersprache (Wolf A, B, C), Hund und Katze im Vergleich sowie Geruchssinn, Bedürfnisse und Hundehaltung." : S.fach === "nw" ? "📄 5 Aufgabengruppen wie auf deinen Arbeitsblättern: Sonnensystem und Planeten, Sterne und Monde, ein Tag auf der ISS und das Gradnetz der Erde (beschriften, ankreuzen, Lückentext, Rechnen)." : "📄 10 Aufgaben wie im Buch-Test auf Seite 37: Zahlenstrahl, Zahlwörter, Runden, Kopfrechnen, schriftlich rechnen, Platzhalter, Sachaufgaben, römische Zahlen, Zweiersystem, Diagramme, Fachbegriffe."}</li>
       <li>🤫 Keine Hilfe und kein „richtig/falsch“ während der Arbeit – erst am Ende.</li>
       <li>📝 Beim schriftlichen Rechnen gibt es auch einen Punkt für den Überschlag.</li>
       <li>🎓 Am Ende bekommst du Punkte und eine Note – so ungefähr wie in der Schule.</li></ul></div></div>
@@ -689,6 +698,8 @@
         <label class="row2">Tag der Bio-Arbeit (leer = noch kein Termin) <input type="date" data-set="dateBio" value="${esc(S.set.dateBio)}"></label>
         <label class="row2">Tag der NW-Arbeit <input type="date" data-set="dateNw" value="${esc(S.set.dateNw)}"></label>
         <label class="row2">Tag der Mathe-Arbeit <input type="date" data-set="date" value="${esc(S.set.date)}"></label>
+        <label class="row2">LZK in Mathe (leer = kein Termin) <input type="date" data-set="dateLzk" value="${esc(S.set.dateLzk)}"></label>
+        <label class="row2">Tag der Musik-Arbeit (leer = kein Termin) <input type="date" data-set="dateMusik" value="${esc(S.set.dateMusik)}"></label>
         <label class="row2">Jahreszeit <select data-set="season"><option value="winter" ${S.set.season === "winter" ? "selected" : ""}>Winter</option><option value="herbst" ${S.set.season === "herbst" ? "selected" : ""}>Herbst</option></select></label>
         <label class="row2">Schneefall im Hintergrund <input type="checkbox" data-set="snow" ${S.set.snow ? "checked" : ""}></label>
         <label class="row2">Musik-Lautstärke <input type="range" min="0" max="1" step="0.05" data-set="vol" value="${S.music.vol}"></label>
@@ -735,7 +746,7 @@
     const act = b.dataset.act, v = b.dataset.v;
     switch (act) {
       case "home": go("home"); break;
-      case "fach": if (v === "nw" || v === "mathe" || v === "bio") { S.fach = v; save(); render(); } break;
+      case "fach": if (v === "nw" || v === "mathe" || v === "bio" || v === "musik") { S.fach = v; save(); render(); } break;
       case "topic": go("topic", { topic: v }); break;
       case "startTopic": startPractice("topic", { topic: v }); break;
       case "startGen": startPractice("gen", { gen: v }); break;
@@ -803,6 +814,8 @@
       if (k === "date") S.set.date = x.value || S.set.date;
       if (k === "dateNw") S.set.dateNw = x.value || S.set.dateNw;
       if (k === "dateBio") S.set.dateBio = x.value || "";
+      if (k === "dateLzk") S.set.dateLzk = x.value || "";
+      if (k === "dateMusik") S.set.dateMusik = x.value || "";
       if (k === "examMin") S.set.examMin = Number(x.value);
       if (k === "theme") { S.set.theme = x.value; applyTheme(); }
       if (k === "season") { S.set.season = x.value; applyTheme(); render(); }

@@ -402,3 +402,7 @@ table.stafel td.hi { background: var(--terra-soft); font-weight: 800; }
 .goal ul.checks li.done { color: var(--ok); }
 #ver { position: fixed; right: 8px; bottom: 6px; z-index: 6; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(0, 0, 0, .28); color: #fff; border: 0; font-family: inherit; cursor: pointer; }
 #ver.old { background: #b86b00; }
+
+.card.neu { margin: 10px 0; padding: 12px 14px; border-left: 5px solid var(--terra); }
+.card.neu p { margin: 0; }
+[hidden] { display: none !important; }

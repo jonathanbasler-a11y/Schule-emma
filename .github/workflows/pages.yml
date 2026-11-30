@@ -37,6 +37,8 @@ jobs:
         run: node tools/e2e-nw.mjs
       - name: Biologie im Browser
         run: node tools/e2e-bio.mjs
+      - name: Fächer Musik und Mathe im Browser
+        run: node tools/e2e-faecher.mjs
       - name: Winter-Design und Garderobe im Browser
         run: node tools/e2e-winter.mjs
       - name: Sicherung im Browser

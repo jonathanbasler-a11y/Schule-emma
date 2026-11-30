@@ -23,6 +23,7 @@ ok(B.WELPE[0] === "Unbeholfenes Kriechen" && B.WELPE[4] === "Trinken der Milch" 
 ok(B.RASSEN.every(([, z]) => B.ZWECKE.includes(z)) && B.ARBEIT.every(([, z]) => B.ZWECKE.includes(z)), "Verwendungszwecke stammen aus der Liste");
 ok(B.RASSEN.some(([r, z]) => r === "Rauhaardackel" && z === "Jagdhund") && B.RASSEN.some(([r, z]) => r === "Sibirian Husky" && z === "Schlittenhund") && B.RASSEN.some(([r, z]) => r === "Bernhardiner" && z === "Such- und Rettungshund"), "Dackel, Husky, Bernhardiner stimmen");
 for (const [q, right, wrong] of [].concat(B.SKELETT_FAKTEN, B.GEBISS_FAKTEN, B.WELPE_FAKTEN, B.KATZE_FAKTEN, B.WOLF_FAKTEN, B.KOERPER_FAKTEN, B.BEDARF_FAKTEN, B.GERUCH_FAKTEN)) ok(wrong.length >= 3 && !wrong.includes(right) && new Set([right, ...wrong]).size === wrong.length + 1, "Antworten verschieden: " + q);
+ok(B.TABELLE.length === 10 && B.TABELLE[9][1] === "Wolf" && /Falbkatze/.test(B.TABELLE[9][2]) && /Schleichjäger/.test(B.TABELLE[5][2]) && /Hetzjäger/.test(B.TABELLE[5][1]) && /Sehsinn/.test(B.TABELLE[4][2]) && /Geruchssinn/.test(B.TABELLE[4][1]), "Tabelle „Hund und Katze im Vergleich“ wie im Heft");
 ok(B.VERGLEICH.every(([, w]) => ["Hund", "Katze", "beide"].includes(w)), "Vergleich: Hund, Katze oder beide");
 ok(B.norm("Reißzahn") === B.norm("Reisszahn") && B.norm("Säugetier") === B.norm("Saeugetier"), "Schreibweisen mit Umlauten werden gleich behandelt");
 
@@ -110,6 +111,14 @@ for (const id of ids) for (const lvl of A.G[id].lvls) for (let seed = 1; seed <=
     if (m1) { const L = Object.keys(B.POSEN).find((k) => B.POSEN[k] === m1[1]); ok(t.answer === "Bild " + L, "Bild zum Verhalten: " + where); }
     else ok(m2 && B.POSEN[m2[1]] === t.answer, "Verhalten zum Bild: " + where);
   }
+  if (id === "bio.tabelle") {
+    const m = t.q.match(/beim <b>(Hund|Katze)<\/b> für „([^“]+)“/), row = B.TABELLE.find((x) => x[0] === m[2]);
+    ok(row && t.answer === row[m[1] === "Hund" ? 1 : 2], "Tabelle: Antwort steht im Heft: " + where);
+  }
+  if (id === "bio.tabelle.text") {
+    const row = B.TABELLE_TEXT.find(([q]) => q === t.q);
+    ok(row && row[1].includes(t.answer) && row[1].every((a) => t.check(a).ok), "Tabelle: Antwort und Schreibweisen: " + where);
+  }
   if (id === "bio.vergleich") {
     const s = t.q.replace(/^.*<span class="nwsatz">/, "").replace(/<\/span>.*$/, ""), row = B.VERGLEICH.find(([x]) => x === s);
     ok(row && t.answer === row[1], "Hund, Katze oder beide: " + where);
@@ -184,14 +193,14 @@ for (const [k] of B.GEBISS) {
 // ---- Probearbeit ----
 for (let seed = 1; seed <= 60; seed++) {
   const parts = B.probearbeit(seed);
-  ok(parts.length === 7 && parts.every((p) => p.tasks.length >= 4), "sieben Aufgabengruppen");
+  ok(parts.length === 8 && parts.every((p) => p.tasks.length >= 4), "acht Aufgabengruppen");
   const pts = parts.reduce((a, p) => a + p.tasks.reduce((b, t) => b + t.pts, 0), 0);
-  ok(pts >= 30 && pts <= 52, "Punktzahl: " + pts);
+  ok(pts >= 34 && pts <= 60, "Punktzahl: " + pts);
   ok(JSON.stringify(B.probearbeit(seed).map((p) => p.tasks.map((t) => t.q))) === JSON.stringify(parts.map((p) => p.tasks.map((t) => t.q))), "Probearbeit reproduzierbar");
 }
 // Themen sind angemeldet
 const tb = A.TOPICS.filter((t) => t.fach === "bio");
-ok(tb.length === 10 && tb.every((t) => t.gens.length >= 2 && t.name && t.icon && B.MERKE[t.id]) && tb.filter((t) => !t.lern).map((t) => t.id).join() === "katze", "zehn Themen mit Aufgaben und Merkkasten, nur die Katze steht nicht auf dem Lernzettel");
+ok(tb.length === 10 && tb.every((t) => t.gens.length >= 2 && t.name && t.icon && B.MERKE[t.id]) && tb.every((t) => t.lern), "zehn Themen mit Aufgaben und Merkkasten, alle auf dem Lernzettel (Hund und Katze im Vergleich ist dabei)");
 ok(tb.every((t) => t.gens.every((g) => A.G[g])), "Themen verweisen auf vorhandene Aufgabenarten");
 ok(A.TOPICS.filter((t) => !t.fach).length >= 13, "Mathe-Themen bleiben unverändert");
 console.log(`Biologie ok (${n} Prüfungen)`);
