@@ -19,7 +19,7 @@ const check = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else cons
 const b = await chromium.launch();
 async function open(size = { width: 1180, height: 820 }, opts = {}) {
   const ctx = await b.newContext(Object.assign({ viewport: size, hasTouch: true, serviceWorkers: "block" }, opts.ctx || {}));
-  await ctx.addInitScript((t) => { window.__EMMA_TEST = Object.assign({ noSW: true, roundLen: 3, noFocus: true, today: "2027-01-01" }, t); }, opts.test || {});
+  await ctx.addInitScript((t) => { window.__EMMA_TEST = Object.assign({ noSW: true, noPlan: true, roundLen: 3, noFocus: true, today: "2027-01-01" }, t); }, opts.test || {});
   const p = await ctx.newPage();
   p.errors = [];
   p.on("pageerror", (e) => p.errors.push(String(e)));
@@ -120,7 +120,7 @@ const S = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__EMMA.S)));
 {
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => {
-    window.__EMMA_TEST = { noSW: true };
+    window.__EMMA_TEST = { noSW: true, noPlan: true };
     if (!sessionStorage.getItem("seed")) { sessionStorage.setItem("seed", "1"); localStorage.setItem("capy-mathe-v1", JSON.stringify({ v: 1, xp: 321, scene: "tee", wear: ["muetze", "schal", "gibtesnicht"], stickers: ["start"], box: [], exams: [], gens: {}, days: {}, flags: {}, set: { date: "2026-11-09", examMin: 45, key: [92, 80, 65, 50, 25], theme: "hell" }, stats: { tasks: 12, ok: 9, help: 1 } })); }
   });
   const p = await ctx.newPage();
@@ -168,7 +168,7 @@ for (const [name, size] of [["iPad hoch", { width: 820, height: 1180 }], ["Handy
   // alter Spielstand mit vielen Punkten: neue Sets zählen ab diesem Stand
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => {
-    window.__EMMA_TEST = { noSW: true, today: "2027-01-01" };
+    window.__EMMA_TEST = { noSW: true, noPlan: true, today: "2027-01-01" };
     if (!sessionStorage.getItem("seed")) { sessionStorage.setItem("seed", "1"); localStorage.setItem("capy-mathe-v1", JSON.stringify({ v: 1, xp: 3000, scene: "onsenschnee", wear: ["bommel"], stickers: [], box: [], exams: [], gens: {}, days: {}, flags: { winter1: true }, set: { season: "winter" }, stats: { tasks: 5, ok: 4, help: 0 } })); }
   });
   const p = await ctx.newPage(); p.errors = [];

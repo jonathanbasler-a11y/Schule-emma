@@ -19,7 +19,7 @@ const b = await chromium.launch();
 async function open(size, test, seed) {
   const ctx = await b.newContext({ viewport: size || { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block" });
   await ctx.addInitScript(([t, seed]) => {
-    window.__EMMA_TEST = Object.assign({ noSW: true, noFocus: true }, t);
+    window.__EMMA_TEST = Object.assign({ noSW: true, noPlan: true, noFocus: true }, t);
     if (seed && !sessionStorage.getItem("seed")) { sessionStorage.setItem("seed", "1"); localStorage.setItem("capy-mathe-v1", JSON.stringify(seed)); }
   }, [test || {}, seed || null]);
   const p = await ctx.newPage(); p.errors = [];

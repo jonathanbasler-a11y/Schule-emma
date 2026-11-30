@@ -24,7 +24,12 @@ await ctx.setOffline(true);
 await p.reload();
 const ok = await p.waitForSelector(".topics", { timeout: 8000 }).then(() => true, () => false);
 let practice = false;
-if (ok) { await p.click('[data-act="mix"]'); practice = !!(await p.$(".task .q")); }
+if (ok) {
+  await p.click('[data-act="mix"]');
+  const skip = await p.waitForSelector('#plan [data-p="skip"]', { timeout: 2000 }).catch(() => null); // Ziel-Fenster der ersten Runde des Tages
+  if (skip) await skip.click();
+  practice = !!(await p.waitForSelector(".task .q", { timeout: 3000 }).catch(() => null));
+}
 await b.close();
 srv.close();
 const good = ok && practice && !errors.length;

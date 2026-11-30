@@ -27,6 +27,8 @@ jobs:
         run: node tools/test-bio.mjs
       - name: Garderobe und Orte
         run: node tools/test-garderobe.mjs
+      - name: Lernen lernen (Logik)
+        run: node tools/test-lernen.mjs
       - name: Browser installieren
         run: |
           npm install --no-save playwright@1.63.0
@@ -43,6 +45,8 @@ jobs:
         run: node tools/e2e-winter.mjs
       - name: Sicherung im Browser
         run: node tools/e2e-sicherung.mjs
+      - name: Lernen lernen im Browser
+        run: node tools/e2e-lernen.mjs
       - name: Version und Cache
         run: node tools/test-version.mjs
       - name: Offline

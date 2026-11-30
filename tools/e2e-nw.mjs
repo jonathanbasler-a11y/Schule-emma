@@ -20,7 +20,7 @@ const b = await chromium.launch();
 
 async function open(size = { width: 1180, height: 820 }, test = {}) {
   const ctx = await b.newContext({ viewport: size, hasTouch: true, serviceWorkers: "block" });
-  await ctx.addInitScript((t) => { window.__EMMA_TEST = Object.assign({ noSW: true, roundLen: 3, noFocus: true }, t); }, test);
+  await ctx.addInitScript((t) => { window.__EMMA_TEST = Object.assign({ noSW: true, noPlan: true, roundLen: 3, noFocus: true }, t); }, test);
   const p = await ctx.newPage();
   p.errors = [];
   p.on("pageerror", (e) => p.errors.push(String(e)));
