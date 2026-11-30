@@ -15,8 +15,8 @@
   function fresh() {
     return {
       v: 1, xp: 0, fach: TEST.fach || "nw", gens: {}, box: [], exams: [], exam: null, stickers: [], wear: ["bommel", "schalstreifen"], scene: "onsenschnee",
-      days: {}, streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true },
-      set: { date: "2026-12-09", dateLzk: "2026-12-21", dateMusik: "2026-12-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
+      days: {}, streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true, fach3: true },
+      set: { date: "2026-12-21", dateMusik: "2026-12-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
     };
   }
   // Spielstand mehrfach sichern: Hauptschlüssel, zweite Kopie, IndexedDB-Spiegel, dazu eine Sicherungsdatei aus den Einstellungen
@@ -51,10 +51,11 @@
     if (typeof o.set.dateBio !== "string" || (o.set.dateBio && !/^\d{4}-\d{2}-\d{2}$/.test(o.set.dateBio))) o.set.dateBio = "";
     // Termin der Bio-Arbeit: einmal der 4.12. als Standard (danach frei änderbar, auch leer)
     if (!o.flags.bioDate) { o.flags.bioDate = true; if (!o.set.dateBio) o.set.dateBio = "2026-12-04"; }
-    // Mathe-Stoff vom 9.11. ist im Archiv; neue Termine: Mathe 9.12., LZK 21.12., Musik 9.12. (einmalig als Vorgabe, danach frei änderbar)
+    // Mathe-Stoff vom 9.11. ist im Archiv; neue Termine: Mathe-LZK 21.12., Musik 9.12. (einmalig als Vorgabe, danach frei änderbar)
     const dOk = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
-    if (!o.flags.fach2) { o.flags.fach2 = true; if (!dOk(o.set.date) || o.set.date === "2026-11-09") o.set.date = "2026-12-09"; if (!dOk(o.set.dateLzk)) o.set.dateLzk = "2026-12-21"; if (!dOk(o.set.dateMusik)) o.set.dateMusik = "2026-12-09"; }
-    for (const k of ["dateLzk", "dateMusik"]) if (typeof o.set[k] !== "string" || (o.set[k] && !dOk(o.set[k]))) o.set[k] = "";
+    if (!o.flags.fach2) { o.flags.fach2 = true; if (!dOk(o.set.date) || o.set.date === "2026-11-09") o.set.date = "2026-12-21"; if (!dOk(o.set.dateMusik)) o.set.dateMusik = "2026-12-09"; }
+    if (!o.flags.fach3) { o.flags.fach3 = true; if (o.set.date === "2026-12-09") o.set.date = "2026-12-21"; delete o.set.dateLzk; } // Version 13 hatte Mathe versehentlich auf den 9.12. gesetzt
+    if (typeof o.set.dateMusik !== "string" || (o.set.dateMusik && !dOk(o.set.dateMusik))) o.set.dateMusik = "";
     if (o.exam && !["nw", "bio"].includes(o.exam.fach)) o.exam.fach = "mathe";
     if (typeof o.xp !== "number" || !isFinite(o.xp)) o.xp = 0;
     // Themen-Sets: ihre Punkte zählen ab dem Stand beim ersten Start dieser Version (so gibt es auch bei vielen Punkten Neues zu sammeln)
@@ -137,7 +138,7 @@
   const topicById = (id) => A.TOPICS.find((t) => t.id === id);
   const topicsOf = (f) => A.TOPICS.filter((t) => (t.fach || "mathe") === f);
   const probeParts = (f, seed) => (f === "nw" ? N.probearbeit(seed) : f === "bio" ? BIO.probearbeit(seed) : A.probearbeit(seed));
-  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-Arbeit", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Neue Themen für die Mathe-Arbeit am 9.12. und die LZK am 21.12. kommen bald. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht", neu: "Hier kommt bald der Stoff für die Musik-Arbeit am 9.12. Schick mir die Hefteinträge und Arbeitsblätter, dann baue ich Aufgaben dazu." } };
+  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-LZK", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Neue Themen für die Mathe-LZK am 21.12. kommen bald. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht", neu: "Hier kommt bald der Stoff für die Musik-Arbeit am 9.12. Schick mir die Hefteinträge und Arbeitsblätter, dann baue ich Aufgaben dazu." } };
 
   // ---------- Sticker und Belohnungen ----------
   const STICKERS = [
@@ -218,9 +219,8 @@
   // ---------- Start ----------
   function vHome() {
     const d = daysLeft(S.fach), ARB = FACH[S.fach].arb, leer = topicsOf(S.fach).length === 0;
-    const dl = S.fach === "mathe" ? daysTo(S.set.dateLzk) : null, lzk = dl != null && dl >= 0 ? ` · LZK in <b>${dl} T.</b>` : "";
     const base = d == null ? "" : d > 1 ? `Noch <b>${d} Tage</b> bis zur ${ARB}` : d === 1 ? `<b>Morgen</b> ist die ${ARB} – du schaffst das!` : d === 0 ? `<b>Heute</b> ist die ${ARB}. Viel Glück! 🍀` : "Die Arbeit ist geschafft – üben hält dich fit.";
-    const cd = base + (base && lzk ? lzk : lzk ? lzk.replace(/^ · /, "") : "");
+    const cd = base;
     const boxN = S.box.length;
     // Mein Weg zur Eins: bester Stand der Probearbeiten im Fach, dazu ein kleiner Tagesplan
     const exF = S.exams.filter((e) => (e.fach || "mathe") === S.fach), best = exF.length ? exF.reduce((a, e) => (e.pct > a.pct ? e : a)) : null, key1 = S.set.key[0], todayN = S.days[dayKey()] || 0;
@@ -697,8 +697,7 @@
       <div class="card"><h2>Für dich</h2>
         <label class="row2">Tag der Bio-Arbeit (leer = noch kein Termin) <input type="date" data-set="dateBio" value="${esc(S.set.dateBio)}"></label>
         <label class="row2">Tag der NW-Arbeit <input type="date" data-set="dateNw" value="${esc(S.set.dateNw)}"></label>
-        <label class="row2">Tag der Mathe-Arbeit <input type="date" data-set="date" value="${esc(S.set.date)}"></label>
-        <label class="row2">LZK in Mathe (leer = kein Termin) <input type="date" data-set="dateLzk" value="${esc(S.set.dateLzk)}"></label>
+        <label class="row2">Tag der Mathe-LZK <input type="date" data-set="date" value="${esc(S.set.date)}"></label>
         <label class="row2">Tag der Musik-Arbeit (leer = kein Termin) <input type="date" data-set="dateMusik" value="${esc(S.set.dateMusik)}"></label>
         <label class="row2">Jahreszeit <select data-set="season"><option value="winter" ${S.set.season === "winter" ? "selected" : ""}>Winter</option><option value="herbst" ${S.set.season === "herbst" ? "selected" : ""}>Herbst</option></select></label>
         <label class="row2">Schneefall im Hintergrund <input type="checkbox" data-set="snow" ${S.set.snow ? "checked" : ""}></label>
@@ -814,7 +813,6 @@
       if (k === "date") S.set.date = x.value || S.set.date;
       if (k === "dateNw") S.set.dateNw = x.value || S.set.dateNw;
       if (k === "dateBio") S.set.dateBio = x.value || "";
-      if (k === "dateLzk") S.set.dateLzk = x.value || "";
       if (k === "dateMusik") S.set.dateMusik = x.value || "";
       if (k === "examMin") S.set.examMin = Number(x.value);
       if (k === "theme") { S.set.theme = x.value; applyTheme(); }

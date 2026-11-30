@@ -1,5 +1,5 @@
 // Browser-Test Fächer Musik und Mathe: Musik ist angelegt (Termin 9.12., Inhalt kommt), der alte Mathe-Stoff steht im Archiv,
-// neue Termine (Mathe 9.12., LZK 21.12.) werden einmal gesetzt und bleiben danach änderbar.
+// neue Termine (Mathe-LZK 21.12., Musik 9.12.) werden einmal gesetzt und bleiben danach änderbar.
 // Aufruf: node tools/e2e-faecher.mjs
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -49,23 +49,23 @@ const S = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__EMMA.S)));
 // 2) Mathe: Archiv, Termine
 {
   const { ctx, p } = await open({ width: 1180, height: 820 }, { fach: "mathe" });
-  check(/Mathe-Arbeit/.test(await p.textContent(".countdown")) && /LZK/.test(await p.textContent(".countdown")), "Mathe: Countdown nennt Mathe-Arbeit und LZK: " + (await p.textContent(".countdown")).trim());
+  check(/Mathe-LZK/.test(await p.textContent(".countdown")) && /Tage/.test(await p.textContent(".countdown")), "Mathe: Countdown nennt die Mathe-LZK: " + (await p.textContent(".countdown")).trim());
   const st = await S(p);
-  check(st.set.date === "2026-12-09" && st.set.dateLzk === "2026-12-21", "Mathe 9.12., LZK 21.12.");
-  check(/Archiv/.test(await p.textContent(".sec")) && /21\.12\./.test(await p.textContent(".card.neu")), "Mathe: Archiv-Überschrift und Hinweis auf neue Themen");
+  check(st.set.date === "2026-12-21" && st.set.dateLzk === undefined && st.set.dateMusik === "2026-12-09", "Mathe-LZK 21.12. (kein zweiter Termin), Musik 9.12.");
+  check(/Archiv/.test(await p.textContent(".sec")) && /21\.12\./.test(await p.textContent(".card.neu")) && !/9\.12\./.test(await p.textContent(".card.neu")), "Mathe: Archiv-Überschrift und Hinweis auf neue Themen zur LZK am 21.12.");
   check(await p.locator(".tcard").count() === 13 && await p.locator(".tcard").first().isVisible(), "Alter Mathe-Stoff (13 Themen) bleibt im Archiv zum Üben");
   check(await p.locator('[data-act="examIntro"]').isVisible() && await p.locator('[data-act="mix"]').isVisible(), "Mathe: Probearbeit und gemischte Runde gehen weiter");
   // Einstellungen: Termine änderbar, auch leer
   await p.click('[data-act="settings"]'); await p.waitForSelector(".settings");
-  await p.fill('[data-set="dateLzk"]', ""); await p.dispatchEvent('[data-set="dateLzk"]', "change");
+  check(await p.locator('[data-set="dateLzk"]').count() === 0, "Einstellungen: kein zweiter Mathe-Termin mehr");
+  await p.fill('[data-set="date"]', ""); await p.dispatchEvent('[data-set="date"]', "change");
   await p.fill('[data-set="dateMusik"]', "2026-12-10"); await p.dispatchEvent('[data-set="dateMusik"]', "change");
   const s2 = await S(p);
-  check(s2.set.dateLzk === "" && s2.set.dateMusik === "2026-12-10", "Termine in den Einstellungen änderbar (auch leer)");
-  await p.click('[data-act="home"]');
-  check(!/LZK/.test(await p.textContent(".countdown")), "Ohne LZK-Termin kein LZK im Countdown");
+  check(s2.set.dateMusik === "2026-12-10" && s2.set.date !== "", "Musik-Termin änderbar; Mathe-Termin lässt sich nicht leeren, bleibt 21.12.");
+  await p.fill('[data-set="date"]', "2026-12-22"); await p.dispatchEvent('[data-set="date"]', "change");
   await p.reload(); await p.waitForSelector(".tcard");
   const s3 = await S(p);
-  check(s3.set.dateLzk === "" && s3.set.dateMusik === "2026-12-10", "Geänderte Termine bleiben nach dem Neuladen (Vorgabe wird nicht wieder gesetzt)");
+  check(s3.set.date === "2026-12-22" && s3.set.dateMusik === "2026-12-10", "Geänderte Termine bleiben nach dem Neuladen (Vorgabe wird nicht wieder gesetzt)");
   check(p.errors.length === 0, "Mathe ohne Fehler " + p.errors.join("|"));
   await ctx.close();
 }
@@ -74,8 +74,15 @@ const S = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__EMMA.S)));
 {
   const { ctx, p } = await open({ width: 1180, height: 820 }, { fach: "mathe" }, { v: 1, xp: 900, fach: "mathe", scene: "onsenschnee", wear: ["bommel"], stickers: ["start"], box: [], exams: [{ d: 1, fach: "mathe", pct: 80, txt: "2", got: 40, max: 50, seed: 3, per: [], byTopic: [], wrong: [] }], gens: { "zahl.runden": { lvl: 2, st: 1, ok: 5, n: 6 } }, days: {}, flags: { winter1: true, xpBase: 900, bio1: true, bioDate: true }, set: { date: "2026-11-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 60, ok: 50, help: 3 } });
   const st = await S(p);
-  check(st.set.date === "2026-12-09" && st.set.dateLzk === "2026-12-21" && st.set.dateMusik === "2026-12-09" && st.flags.fach2 === true, "Alter Stand: neue Termine gesetzt");
+  check(st.set.date === "2026-12-21" && st.set.dateLzk === undefined && st.set.dateMusik === "2026-12-09" && st.flags.fach2 === true && st.flags.fach3 === true, "Alter Stand: Mathe-LZK 21.12., Musik 9.12.");
   check(st.xp === 900 && st.stats.tasks === 60 && st.exams.length === 1 && Object.keys(st.gens).length === 1, "Punkte, Probearbeit und Mathe-Fortschritt bleiben");
+  await ctx.close();
+}
+// Stand aus Version 13 (Mathe versehentlich am 9.12. mit eigenem LZK-Termin): wird auf den 21.12. korrigiert
+{
+  const { ctx, p } = await open({ width: 1180, height: 820 }, { fach: "mathe" }, { v: 1, xp: 50, fach: "mathe", scene: "onsenschnee", wear: [], stickers: [], box: [], exams: [], gens: {}, days: {}, flags: { winter1: true, xpBase: 50, bio1: true, bioDate: true, fach2: true }, set: { date: "2026-12-09", dateLzk: "2026-12-21", dateMusik: "2026-12-09", season: "winter", snow: true, examMin: 45, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 } });
+  const st = await S(p);
+  check(st.set.date === "2026-12-21" && st.set.dateLzk === undefined && st.set.dateMusik === "2026-12-09", "Stand aus Version 13: Mathe auf den 21.12. korrigiert, Musik bleibt 9.12.");
   await ctx.close();
 }
 // Alter Stand mit selbst gesetztem Mathe-Termin: bleibt
