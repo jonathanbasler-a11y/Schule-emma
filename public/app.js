@@ -21,7 +21,17 @@
   }
   // Spielstand mehrfach sichern: Hauptschlüssel, zweite Kopie, IndexedDB-Spiegel, dazu eine Sicherungsdatei aus den Einstellungen
   const BAK = KEY + "-bak";
-  const readKey = (k) => { try { const t = localStorage.getItem(k); if (!t) return null; const o = JSON.parse(t); return o && typeof o === "object" && !Array.isArray(o) ? o : null; } catch (e) { try { localStorage.setItem(k + "-defekt", localStorage.getItem(k)); } catch (e2) { /* egal */ } return null; } };
+  // Schutz: Ein Spielstand (auch aus einer fremden Sicherungsdatei) darf kein HTML enthalten, sonst könnte er Code oder Links einschleusen.
+  // Entfernt < > " ` aus allen Texten und Schlüsseln, kappt Längen und Tiefe, lässt __proto__ & Co. weg.
+  const clean = (v, d = 0) => {
+    if (typeof v === "string") return v.replace(/[<>"`]/g, "").slice(0, 2000);
+    if (d > 12 || v === null || typeof v !== "object") return typeof v === "number" || typeof v === "boolean" ? v : null;
+    if (Array.isArray(v)) return v.slice(0, 20000).map((x) => clean(x, d + 1));
+    const o = {};
+    for (const k of Object.keys(v)) if (!/[<>"`]/.test(k) && k !== "__proto__" && k !== "constructor" && k !== "prototype") o[k] = clean(v[k], d + 1);
+    return o;
+  };
+  const readKey = (k) => { try { const t = localStorage.getItem(k); if (!t) return null; const o = JSON.parse(t); return o && typeof o === "object" && !Array.isArray(o) ? clean(o) : null; } catch (e) { try { localStorage.setItem(k + "-defekt", localStorage.getItem(k)); } catch (e2) { /* egal */ } return null; } };
   const primary = readKey(KEY), bak = readKey(BAK);
   const idb = (fn) => { try { const q = indexedDB.open("capy-save", 1); q.onupgradeneeded = () => q.result.createObjectStore("s"); q.onsuccess = () => { try { fn(q.result); } catch (e) { /* egal */ } }; } catch (e) { /* ohne IndexedDB weiter */ } };
   let skipSave = false; // kurz vor dem Neuladen nach „Sicherung laden“: sonst überschreibt pagehide den neuen Stand
@@ -34,6 +44,17 @@
     o.music = Object.assign(fresh().music, s.music && typeof s.music === "object" ? s.music : {});
     o.stats = Object.assign(fresh().stats, s.stats && typeof s.stats === "object" ? s.stats : {});
     for (const k of ["box", "exams", "stickers", "wear"]) if (!Array.isArray(o[k])) o[k] = fresh()[k];
+    // Probearbeiten: Felder mit falschem Typ reparieren statt die Auswertung abstürzen zu lassen (nichts wird gelöscht)
+    const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+    o.exams = o.exams.filter(isObj);
+    for (const e of o.exams) {
+      for (const k of ["got", "max", "pct", "d"]) if (typeof e[k] !== "number" || !isFinite(e[k])) e[k] = 0;
+      if (typeof e.n !== "number") e.n = 6;
+      if (!Array.isArray(e.per)) e.per = [];
+      if (!Array.isArray(e.wrong)) e.wrong = [];
+      if (!isObj(e.byTopic)) e.byTopic = {};
+      if (!isObj(e.answers)) e.answers = {};
+    }
     for (const k of ["gens", "days", "flags"]) if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
     if (!o.mins || typeof o.mins !== "object" || Array.isArray(o.mins)) o.mins = {};
     if (!Array.isArray(o.meta)) o.meta = [];
@@ -41,6 +62,11 @@
     if (!o.plan || typeof o.plan !== "object" || Array.isArray(o.plan)) o.plan = { day: "", conf: 0, goal: "" };
     if (typeof o.next !== "string" || !L.goalById(o.next)) o.next = "";
     if (![0, 10, 15, 20, 30].includes(o.set.goalMin)) o.set.goalMin = 15;
+    if (![30, 45, 60, 90].includes(o.set.examMin)) o.set.examMin = 45;
+    if (!["auto", "hell", "dunkel"].includes(o.set.theme)) o.set.theme = "auto";
+    if (typeof o.music.vol !== "number" || !(o.music.vol >= 0 && o.music.vol <= 1)) o.music.vol = 0.5;
+    if (typeof o.xp !== "number" || !isFinite(o.xp) || o.xp < 0) o.xp = 0;
+    if (typeof o.streak !== "number" || !isFinite(o.streak) || o.streak < 0) o.streak = 0;
     for (const id of Object.keys(o.gens)) { const g = o.gens[id]; if (g && typeof g === "object" && g.rep && (typeof g.rep !== "object" || typeof g.rep.due !== "string")) delete g.rep; }
     if (!Array.isArray(o.set.key) || o.set.key.length !== 5 || o.set.key.some((x) => typeof x !== "number")) o.set.key = fresh().set.key;
     o.box = o.box.filter((b) => b && A.G[b.gen]);
@@ -100,12 +126,14 @@
     showVersion();
   };
   const backupLoad = (file) => {
+    if (!file || file.size > 5e6) { toast("Diese Datei ist keine Sicherung."); return; }
     const fr = new FileReader();
     fr.onload = () => {
       try {
-        const o = JSON.parse(fr.result);
-        if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.xp !== "number" || !o.gens || typeof o.gens !== "object") throw new Error("kein Spielstand");
-        const t = JSON.stringify(o);
+        if (String(fr.result).length > 5e6) throw new Error("zu groß");
+        const raw = JSON.parse(fr.result);
+        if (!raw || typeof raw !== "object" || Array.isArray(raw) || typeof raw.xp !== "number" || !raw.gens || typeof raw.gens !== "object") throw new Error("kein Spielstand");
+        const t = JSON.stringify(clean(raw));
         skipSave = true;
         localStorage.setItem(KEY, t); localStorage.setItem(BAK, t);
         idb((db) => db.transaction("s", "readwrite").objectStore("s").put(t, "state"));
@@ -732,10 +760,12 @@
   }
   function vExamResult() {
     const ex = S.exams[view.idx];
-    const parts = probeParts(ex.fach || "mathe", ex.seed);
+    const parts = typeof ex.seed === "number" ? probeParts(FACH[ex.fach] ? ex.fach : "mathe", ex.seed) : [];
+    // Punkte je Aufgabe: gespeichert, sonst aus den Antworten neu berechnet (ältere oder beschädigte Stände)
+    const per = parts.map((p, ai) => (Array.isArray(ex.per[ai]) && ex.per[ai].length === 2 ? ex.per[ai] : p.tasks.reduce((a, t, ti) => [a[0] + scoreTask(t, ex.answers[ai + "." + ti]).p, a[1] + t.pts], [0, 0])));
     const mood = ex.n <= 2 ? "proud" : ex.n <= 3 ? "happy" : "calm";
     const msg = ex.n <= 1 ? "Ausgezeichnet! Damit kannst du ganz entspannt in die Arbeit gehen." : ex.n <= 2 ? "Richtig gut! Schau dir die paar Fehler an – dann sitzt alles." : ex.n <= 3 ? "Ordentlich! Mit der Fehlerkiste holst du noch einiges raus." : "Das ist noch nicht die Note, die du willst – aber genau dafür üben wir. Fang mit der Fehlerkiste an.";
-    const topicRows = Object.entries(ex.byTopic).map(([k, [g, m]]) => [topicById(k), g, m]).sort((a, b) => a[1] / a[2] - b[1] / b[2]);
+    const topicRows = Object.entries(ex.byTopic).filter(([k, v]) => Array.isArray(v) && v.length === 2 && v[1] > 0 && topicById(k)).map(([k, [g, m]]) => [topicById(k), g, m]).sort((a, b) => a[1] / a[2] - b[1] / b[2]);
     return topbar("Auswertung", "home") + `<main class="result">
       <div class="card center grade">${C.mochi(mood, S.wear, 140)}
         <div class="note-big"><small>Note (Schätzung)</small><b>${esc(ex.txt)}</b></div>
@@ -747,7 +777,7 @@
       <h2 class="sec">So lief es in den Themen</h2>
       <div class="card"><table class="tab wide">${topicRows.map(([t, g, m]) => `<tr><th>${t.icon} ${t.name}</th><td>${fmtP(g)} / ${m}</td><td class="barc"><span class="bar"><i style="width:${Math.round((g / m) * 100)}%"></i></span></td></tr>`).join("")}</table></div>
       <h2 class="sec">Aufgaben im Einzelnen</h2>
-      ${parts.map((p, ai) => `<details class="card review" ${ex.per[ai][0] < ex.per[ai][1] ? "open" : ""}><summary><b>Aufgabe ${p.nr}: ${p.title}</b><span class="pp ${ex.per[ai][0] === ex.per[ai][1] ? "full" : ""}">${fmtP(ex.per[ai][0])} / ${ex.per[ai][1]} P.</span></summary>
+      ${parts.map((p, ai) => `<details class="card review" ${per[ai][0] < per[ai][1] ? "open" : ""}><summary><b>Aufgabe ${p.nr}: ${p.title}</b><span class="pp ${per[ai][0] === per[ai][1] ? "full" : ""}">${fmtP(per[ai][0])} / ${per[ai][1]} P.</span></summary>
         ${p.tasks.map((t, ti) => { const v = ex.answers[ai + "." + ti]; const s = scoreTask(t, v); return `<div class="rv ${s.ok ? "ok" : "bad"}"><div class="q"><b>${letters[ti]})</b> ${t.q}</div><div class="your">Deine Antwort: ${showAnswer(t, v)} <span class="pp">${fmtP(s.p)} / ${t.pts}</span></div>${s.ok && s.p === t.pts ? "" : `<div class="right">Richtig: <b>${esc(t.answer)}</b></div><details><summary>So geht's</summary>${t.solution}</details>`}</div>`; }).join("")}</details>`).join("")}
       </main>`;
   }
@@ -787,14 +817,14 @@
         <label class="row2">Tag der Musik-Arbeit (leer = kein Termin) <input type="date" data-set="dateMusik" value="${esc(S.set.dateMusik)}"></label>
         <label class="row2">Jahreszeit <select data-set="season"><option value="winter" ${S.set.season === "winter" ? "selected" : ""}>Winter</option><option value="herbst" ${S.set.season === "herbst" ? "selected" : ""}>Herbst</option></select></label>
         <label class="row2">Schneefall im Hintergrund <input type="checkbox" data-set="snow" ${S.set.snow ? "checked" : ""}></label>
-        <label class="row2">Musik-Lautstärke <input type="range" min="0" max="1" step="0.05" data-set="vol" value="${S.music.vol}"></label>
+        <label class="row2">Musik-Lautstärke <input type="range" min="0" max="1" step="0.05" data-set="vol" value="${esc(S.music.vol)}"></label>
         <label class="row2">Klänge bei richtig/falsch <input type="checkbox" data-set="sound" ${S.sound ? "checked" : ""}></label>
         <label class="row2">Farben <select data-set="theme">${[["auto", "automatisch (abends dunkel)"], ["hell", "hell"], ["dunkel", "dunkel"]].map(([v, n]) => `<option value="${v}" ${S.set.theme === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       </div>
       <div class="card"><h2>Für Eltern</h2>
         <label class="row2">Tagesziel (Übungsminuten, danach kommt ein ruhiger Abschluss) <select data-set="goalMin">${[0, 10, 15, 20, 30].map((m) => `<option value="${m}" ${S.set.goalMin === m ? "selected" : ""}>${m ? m + " Minuten" : "aus"}</option>`).join("")}</select></label>
         <label class="row2">Dauer der Probearbeit <select data-set="examMin">${[30, 45, 60, 90].map((m) => `<option value="${m}" ${S.set.examMin === m ? "selected" : ""}>${m} Minuten</option>`).join("")}</select></label>
-        <div class="row2">Notenschlüssel (Prozent ab …)<span class="keys">${[1, 2, 3, 4, 5].map((n, i) => `<label>${n}: <input type="number" min="0" max="100" data-key="${i}" value="${k[i]}"></label>`).join("")}</span></div>
+        <div class="row2">Notenschlüssel (Prozent ab …)<span class="keys">${[1, 2, 3, 4, 5].map((n, i) => `<label>${n}: <input type="number" min="0" max="100" data-key="${i}" value="${esc(k[i])}"></label>`).join("")}</span></div>
         <p class="small">Übliche Grenzen am Gymnasium; jede Lehrkraft macht es etwas anders. Die Note in der App ist deshalb immer eine Schätzung.</p>
         <h3>Einschätzung und Ergebnis</h3>
         ${S.meta.some((m) => m.conf) ? `<table class="tab wide"><tr><th>Tag</th><th>Gefühl vorher</th><th>Ergebnis</th><th>Tipps genutzt</th></tr>${S.meta.filter((m) => m.conf).slice(-10).reverse().map((m) => `<tr><td>${esc(dm(m.d))}</td><td>${["", "😟 unsicher", "🙂 geht so", "😎 sicher"][m.conf]}</td><td>${m.pct} %</td><td>bei ${m.hints || 0} von ${m.n || 0}</td></tr>`).join("")}</table>` : "<p class=\"small\">Noch keine Einträge. Sie entstehen, wenn das Kind vor der ersten Runde des Tages sein Gefühl wählt.</p>"}

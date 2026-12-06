@@ -1,6 +1,6 @@
 ---
 name: emma-inhalte
-description: Aufgaben, Themen, Probearbeiten und Zeichnungen für die App „Capy & Schule“ (Klasse 5 Gymnasium BW; Biologie, Naturwissenschaften, Mathe, Musik) aus Fotos von Arbeitsblättern, Heft- oder Buchseiten erstellen oder ändern. Nutzen, wenn Fotos mit Unterrichtsstoff kommen, ein neues Fach oder Thema angelegt wird, ein Lernzettel abgeglichen werden soll („fehlt etwas?“, „hast du alles drin?“) oder Fragen sich wiederholen.
+description: Aufgaben, Themen, Probearbeiten und Zeichnungen für die App „Capy & Schule“ (Klasse 5; Biologie, Naturwissenschaften, Mathe, Musik) aus Fotos von Arbeitsblättern, Heft- oder Buchseiten erstellen oder ändern. Nutzen, wenn Fotos mit Unterrichtsstoff kommen, ein neues Fach oder Thema angelegt wird, ein Lernzettel abgeglichen werden soll („fehlt etwas?“, „hast du alles drin?“) oder Fragen sich wiederholen.
 ---
 
 # Inhalte für Capy & Schule

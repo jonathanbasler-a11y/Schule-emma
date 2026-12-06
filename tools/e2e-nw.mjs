@@ -175,7 +175,7 @@ for (const [name, size] of [["iPad hoch", { width: 820, height: 1180 }], ["Handy
   await ctx.close();
 }
 
-// 6) Keine Wiederholungen: in einer Runde von 8 Aufgaben kommt keine Frage zweimal (Emmas Rückmeldung zu „Gradnetz: Zahlen“)
+// 6) Keine Wiederholungen: in einer Runde von 8 Aufgaben kommt keine Frage zweimal (Rückmeldung des Kindes zu „Gradnetz: Zahlen“)
 {
   const { ctx, p } = await open({ width: 1180, height: 820 }, { roundLen: 8 });
   await p.click('[data-act="topic"][data-v="grad"]');

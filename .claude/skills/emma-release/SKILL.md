@@ -30,7 +30,9 @@ Vanilla-JS-PWA ohne Build (Ordner `public/`), veröffentlicht über GitHub Pages
 - **Tests dürfen nie an „heute“ hängen.** Nach dem Termin zeigt die App „Die Arbeit ist geschafft“. Countdown-Prüfungen mit Standardtermin akzeptieren deshalb `…-Arbeit|geschafft`. Für eine strenge Prüfung einen Termin weit in der Zukunft eintragen (z. B. `2099-01-10`). Vorfall: Seit dem 4.12. war `e2e-bio` rot, ohne dass die App kaputt war.
 
 ## Fallen
-- Repository und Pages-Seite sind **öffentlich**: keine Namen, keine Noten, keine Fotos von Arbeiten oder Heften. Die Fotos zeigen oft den vollen Namen des Kindes. Sie werden nur gelesen, nie committet.
+- Repository und Pages-Seite sind **öffentlich**: keine Namen, keine Noten, keine Schule oder Klasse, keine Fotos von Arbeiten oder Heften. Die Fotos zeigen oft den vollen Namen des Kindes. Sie werden nur gelesen, nie committet. Das gilt auch für **Commit-Nachrichten, PR-Titel und PR-Texte** (sie sind genauso öffentlich): „das Kind“ statt eines Namens.
+- **Sicherheit:** `tools/test-sicherheit.mjs` muss grün bleiben. Keine Skripte, Schriften, Bilder oder Daten von fremden Adressen, kein `eval`, keine `on…=`-Attribute in HTML. Werte aus dem Spielstand in HTML immer mit `esc()` ausgeben. Die Content-Security-Policy in `index.html` nicht lockern. Neue Felder im Spielstand bekommen in `load()` eine Typprüfung (Muster: `examMin`, `theme`, Probearbeiten).
+- Workflow: Aktionen bleiben per Commit-SHA festgelegt (Kommentar mit Versions-Tag dahinter). Neue SHA per `git ls-remote https://github.com/actions/<name> refs/tags/<tag>` prüfen.
 - Der Sicherheits-Check blockiert gelegentlich `sed` oder Heredoc-Befehle als Fehlalarm. Dann das Edit-Werkzeug nehmen und nichts umgehen.
 - Bei rotem CI: Log per `gh api …/actions/jobs/<job_id>/logs | grep FAIL`. Einmal wiederholen ist erlaubt, ein zweiter Fehlschlag ist echt. Nie einen Test abschalten.
 - Neues Fach oder neues Thema: feste Zählungen in `e2e-bio.mjs`, `e2e-faecher.mjs` und `e2e-nw.mjs` (Reiter, `.tcard`) mit anpassen.
