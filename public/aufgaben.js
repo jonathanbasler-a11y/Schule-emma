@@ -131,31 +131,51 @@
     const t0 = String(s || "").replace(/[\s\u202F]/g, "").replace(/·|\*|x/gi, "*").replace(/:/g, "/").replace(/−|–/g, "-").replace(/\.(?=\d{3}(\D|$))/g, "");
     if (!t0) return null;
     const [lhs, rhs] = t0.split("=");
+    // eigener kleiner Rechner (Punkt vor Strich), kein eval/Function: das verbietet die Content-Security-Policy im Browser
+    const calc = (t) => {
+      const tok = t.match(/\d+|[+\-*/]/g), vals = [Number(tok[0])], ops = [];
+      for (let i = 1; i < tok.length; i += 2) {
+        const o = tok[i], n = Number(tok[i + 1]);
+        if (o === "*") vals[vals.length - 1] *= n; else if (o === "/") vals[vals.length - 1] /= n; else { ops.push(o); vals.push(n); }
+      }
+      return ops.reduce((v, o, i) => (o === "+" ? v + vals[i + 1] : v - vals[i + 1]), vals[0]);
+    };
     const ev = (t) => {
       if (/^\d+$/.test(t)) return { v: Number(t), terms: [Number(t)] };
       if (!/^\d+([+\-*/]\d+)+$/.test(t)) return null;
-      let v; try { v = Function(`"use strict";return (${t})`)(); } catch (e) { return null; }
+      const v = calc(t);
       return Number.isFinite(v) ? { v, terms: t.split(/[+\-*/]/).map(Number) } : null;
     };
     const L = ev(lhs);
-    if (rhs !== undefined) { const Rr = ev(rhs); if (!Rr) return null; return { v: Rr.v, terms: L ? L.terms : Rr.terms }; }
-    return L;
+    if (rhs !== undefined) { const Rr = ev(rhs); if (!Rr) return null; return { v: Rr.v, terms: L ? L.terms : Rr.terms, lv: L ? L.v : null }; }
+    return L ? { v: L.v, terms: L.terms, lv: L.v } : null;
   }
   const sig = (n) => String(Math.round(Math.abs(n))).replace(/0+$/, "").length;
-  function ueOk(s, exact) {
+  // auf k gültige Ziffern runden (k = 1: auf die höchste Stelle, so wie in der Schule); Zahlen unter 10 bleiben
+  const roundSig = (x, k) => (x < 10 ? x : roundTo(x, Math.pow(10, Math.max(0, String(Math.round(x)).length - k))));
+  // nums (optional): die Zahlen der Aufgabe. Wer jede Zahl auf ihre höchste Stelle rundet und richtig weiterrechnet, hat einen
+  // gültigen Überschlag, auch wenn er weiter als 25 % weg liegt (so steht es auch im Beispiel der App).
+  function ueOk(s, exact, nums) {
     const u = ueValue(s);
     if (!u) return false;
     if (u.v === exact && sig(exact) > 3) return false; // genau ausgerechnet ist kein Überschlag
+    if (nums && u.terms.length === nums.length && u.terms.every((x, i) => x === roundSig(nums[i], 1)) && (u.lv === null || Math.abs(u.lv - u.v) <= Math.max(1, 0.02 * Math.abs(u.lv)))) return true;
     const glatt = u.terms.every((x) => sig(x) <= 3 || x < 100);
     return glatt && Math.abs(u.v - exact) <= Math.max(0.25 * exact, 10);
   }
   function ueBeispiel(op, nums) {
-    const r = (x) => { const p = Math.pow(10, Math.max(0, String(x).length - 1)); return x < 10 ? x : roundTo(x, p); };
-    const rs = nums.map(r);
     const sym = { "+": " + ", "-": " − ", "*": " · ", "/": " : " }[op];
-    let v = rs[0];
-    for (let i = 1; i < rs.length; i++) v = op === "+" ? v + rs[i] : op === "-" ? v - rs[i] : op === "*" ? v * rs[i] : Math.round(v / rs[i]);
-    return `${rs.map(fmt).join(sym)} = ${fmt(v)}`;
+    const exact = op === "/" ? nums[0] / nums[1] : nums.slice(1).reduce((v, x) => (op === "+" ? v + x : op === "-" ? v - x : v * x), nums[0]);
+    const show = (rs) => {
+      let v = rs[0];
+      for (let i = 1; i < rs.length; i++) v = op === "+" ? v + rs[i] : op === "-" ? v - rs[i] : op === "*" ? v * rs[i] : Math.round(v / rs[i]);
+      return `${rs.map(fmt).join(sym)} = ${fmt(v)}`;
+    };
+    // 1. jede Zahl auf die höchste Stelle runden (Schulweg; gilt immer als Überschlag, siehe ueOk mit nums)
+    const grob = show(nums.map((x) => roundSig(x, 1)));
+    // 2. liegt das zu weit weg, ein genaueres Beispiel zeigen: mehr Ziffern, beim Teilen passende Zahlen (7800 : 13 = 600)
+    const fein = op === "/" && nums[1] < 100 ? [1, 2].map((k) => { const q = roundSig(exact, k); return show([q * nums[1], nums[1]]); }) : [2, 3].map((k) => show(nums.map((x) => roundSig(x, k))));
+    return [grob].concat(fein).find((x) => ueOk(x, exact)) || grob;
   }
 
   // ---------- Bilder (SVG als Text) ----------
@@ -578,7 +598,7 @@
       q: `Berechne schriftlich. Mache vorher einen Überschlag.<span class="big">${nums.map(fmt).join(` ${sym} `)}</span>`,
       check: (inp) => {
         const ok = parseNum(inp.res) === res && (op !== "/" || (parseNum(inp.rest || "0") || 0) === rest);
-        const ue = inp.ue ? ueOk(inp.ue, exact) : null;
+        const ue = inp.ue ? ueOk(inp.ue, exact, nums) : null;
         return { ok, ue, note: ue === false ? `Dein Überschlag passt nicht ganz. Zum Beispiel: ${ueBeispiel(op, nums)}` : "" };
       },
       answer: `${fmt(res)}${rest ? " Rest " + rest : ""}`,

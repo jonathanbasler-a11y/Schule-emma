@@ -29,10 +29,10 @@ const ext = [], risky = [];
 for (const f of files) {
   const t = fs.readFileSync(path.join(root, f), "utf8");
   for (const m of t.matchAll(/https?:\/\/[^\s"'`)<>]+/g)) if (!/^http:\/\/www\.w3\.org\//.test(m[0])) ext.push(f + ": " + m[0]);
-  if (/\beval\s*\(|new Function\s*\(|document\.write\s*\(|setTimeout\s*\(\s*["'`]|setInterval\s*\(\s*["'`]/.test(t)) risky.push(f);
+  if (/\beval\s*\(|\bFunction\s*\(|document\.write\s*\(|setTimeout\s*\(\s*["'`]|setInterval\s*\(\s*["'`]/.test(t)) risky.push(f);
 }
 check(ext.length === 0, "keine fremden Adressen in public/ " + ext.join(" | "));
-check(risky.length === 0, "kein eval/new Function/document.write/Text-Timer " + risky.join(" | "));
+check(risky.length === 0, "kein eval/Function/document.write/Text-Timer (die CSP würde sie im Browser blockieren) " + risky.join(" | "));
 
 // ---------- 2) Im Browser ----------
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json" };
@@ -124,6 +124,19 @@ const foreign = (p) => p.reqs.filter((u) => !u.startsWith(url) && !/^(data|blob)
   check(said && await p.evaluate(() => window.__EMMA.S.xp) === 321, "Zu große Datei: abgelehnt, Stand bleibt");
   check(p.errors.length === 0, "… ohne Absturz " + p.errors.slice(0, 3).join(" | "));
   fs.rmSync(file); fs.rmSync(big);
+  await ctx.close();
+}
+
+// 2b2) Normale Benutzung verletzt die Inhaltsregeln nicht (Vorfall Version 16: der Überschlag rechnete mit Function(), die CSP
+// blockierte das im Browser, „20000 + 10000“ galt als falsch). Aufruf aus einem Zeitgeber der Seite, nicht aus dem Test heraus.
+{
+  const { ctx, p } = await open(null);
+  for (const f of ["mathe", "bio", "nw", "musik"]) { await p.click(`[data-act="fach"][data-v="${f}"]`); await p.click(".tcard"); await p.click('[data-act="startGen"]'); await p.waitForSelector(".task"); await p.evaluate(() => window.__EMMA.go("home")); }
+  await p.evaluate(() => setTimeout(() => { window.__ue = [window.Aufgaben.ueOk("20000 + 10000", 31406), window.Aufgaben.ueOk("200 · 300 = 60000", 179 * 314)]; }, 10));
+  await p.waitForTimeout(200);
+  check(JSON.stringify(await p.evaluate(() => window.__ue)) === "[true,true]", "Überschlag mit Rechnung wird im Browser (mit CSP) geprüft");
+  check(await p.evaluate(() => window.__csp) === 0, "Normale Benutzung: keine Verstöße gegen die Inhaltsregeln (" + (await p.evaluate(() => window.__csp)) + ")");
+  check(p.errors.length === 0, "… ohne Absturz " + p.errors.slice(0, 3).join(" | "));
   await ctx.close();
 }
 
