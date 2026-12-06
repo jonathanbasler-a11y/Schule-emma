@@ -1,6 +1,14 @@
 # Capy & Schule (Mathe und Naturwissenschaften)
 
-Lern-App fürs iPad für Emmas erste Mathe-Klassenarbeit in Klasse 5 (Gymnasium BW, Kapitel I „Die natürlichen Zahlen“). Mochi, das Capybara, übt mit ihr.
+Lern-App fürs iPad zum Üben für Klassenarbeiten in Klasse 5 (Mathe ab Kapitel I „Die natürlichen Zahlen“). Mochi, das Capybara, übt mit.
+
+## Sicherheit und Privatsphäre
+- Kein Server, kein Konto, keine Werbung, keine Tracker. Die App lädt nichts von fremden Adressen; alles kommt aus diesem Ordner.
+- Strenge Inhaltsregeln (Content-Security-Policy in `public/index.html`): nur eigene Skripte, keine Verbindungen nach außen, keine Formulare, kein Referrer.
+- Der Spielstand bleibt auf dem Gerät. Beim Laden und beim Einlesen einer Sicherungsdatei wird er gesäubert (kein HTML, Längen- und Größengrenzen), damit eine fremde Datei keinen Code einschleusen kann.
+- Veröffentlichung nur aus `main`, Aktionen per Commit-SHA festgelegt, Schreibrechte nur im Veröffentlichungs-Schritt.
+- Test: `node tools/test-sicherheit.mjs` (läuft bei jedem Push).
+- Ins Repository kommen keine Namen, Noten, Fotos oder Schulangaben.
 
 ## Cozy Winter
 Die App ist im Winter-Design (Schnee, Eisblau, Tannengrün, dazu Schneefall, der sich ausschalten lässt; in den Einstellungen gibt es auch das Herbst-Design). Mochi hat über 50 Teile: Mützen, Brillen, Schals, Schmuck, Pullover und Jacken, Dinge in der Hand, Flügel und kleine Freunde, nur ein kleiner Startsatz (9 Teile) ist gleich frei, der Rest wird gleichmäßig bis 1450 Schneeflocken freigeschaltet (ein neues Teil alle ca. 30 Punkte), pro Bereich ein Teil. Dazu 15 Orte (4 gleich frei, der Rest gestaffelt) (Onsen im Schnee, Winterwald, Berghütte, Eissee, Weihnachtsmarkt, Iglu, Nordlicht, Weihnachtsbaum, Lebkuchenhaus …). Code in `public/garderobe.js`, Tests `tools/test-garderobe.mjs` und `tools/e2e-winter.mjs`.
