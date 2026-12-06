@@ -1,7 +1,7 @@
 // Capy & Mathe – Oberfläche: Start, Thema üben, Fehlerkiste, Probearbeit, Album, Einstellungen.
 (function () {
   "use strict";
-  const A = window.Aufgaben, L = window.Lernen, C = window.Capy, N = window.NW || {}, BIO = window.BIO || {};
+  const A = window.Aufgaben, L = window.Lernen, C = window.Capy, N = window.NW || {}, BIO = window.BIO || {}, MU = window.MUSIK || {};
   const TEST = window.__EMMA_TEST || {};
   const KEY = "capy-mathe-v1";
   const ROUND = TEST.roundLen || 8;
@@ -15,7 +15,7 @@
   function fresh() {
     return {
       v: 1, xp: 0, fach: TEST.fach || "nw", gens: {}, box: [], exams: [], exam: null, stickers: [], wear: ["bommel", "schalstreifen"], scene: "onsenschnee",
-      days: {}, mins: {}, meta: [], plan: { day: "", conf: 0, goal: "" }, next: "", streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true, fach3: true },
+      days: {}, mins: {}, meta: [], plan: { day: "", conf: 0, goal: "" }, next: "", streak: 0, lastDay: "", music: { on: false, vol: 0.5 }, sound: true, flags: { winter1: true, xpBase: 0, bio1: true, bioDate: true, fach2: true, fach3: true, musik1: true },
       set: { date: "2026-12-21", dateMusik: "2026-12-09", dateNw: "2026-11-23", dateBio: "2026-12-04", season: "winter", snow: true, examMin: 45, goalMin: 15, key: [92, 80, 65, 50, 25], theme: "auto" }, stats: { tasks: 0, ok: 0, help: 0 },
     };
   }
@@ -74,6 +74,7 @@
     if (!["mathe", "nw", "bio", "musik"].includes(o.fach)) o.fach = "nw";
     // neues Fach Biologie: beim ersten Start mit diesem Fach einmal auf Biologie umschalten
     if (!o.flags.bio1) { o.flags.bio1 = true; if (!TEST.fach) o.fach = "bio"; }
+    if (!o.flags.musik1) { o.flags.musik1 = true; if (!TEST.fach) o.fach = "musik"; } // Version 17: Musik-Stoff ist da, einmal auf Musik umschalten
     if (o.set.season !== "winter" && o.set.season !== "herbst") o.set.season = "winter";
     o.set.snow = o.set.snow !== false;
     o.wear = o.wear.filter((w) => C.OUTFITS.some((x) => x.id === w));
@@ -89,7 +90,7 @@
     if (!o.flags.fach2) { o.flags.fach2 = true; if (!dOk(o.set.date) || o.set.date === "2026-11-09") o.set.date = "2026-12-21"; if (!dOk(o.set.dateMusik)) o.set.dateMusik = "2026-12-09"; }
     if (!o.flags.fach3) { o.flags.fach3 = true; if (o.set.date === "2026-12-09") o.set.date = "2026-12-21"; delete o.set.dateLzk; } // Version 13 hatte Mathe versehentlich auf den 9.12. gesetzt
     if (typeof o.set.dateMusik !== "string" || (o.set.dateMusik && !dOk(o.set.dateMusik))) o.set.dateMusik = "";
-    if (o.exam && !["nw", "bio"].includes(o.exam.fach)) o.exam.fach = "mathe";
+    if (o.exam && !["nw", "bio", "musik"].includes(o.exam.fach)) o.exam.fach = "mathe";
     if (typeof o.xp !== "number" || !isFinite(o.xp)) o.xp = 0;
     // Themen-Sets: ihre Punkte zählen ab dem Stand beim ersten Start dieser Version (so gibt es auch bei vielen Punkten Neues zu sammeln)
     if (typeof o.flags.xpBase !== "number") o.flags.xpBase = o.xp;
@@ -172,8 +173,8 @@
   const topicPct = (t) => Math.round((t.gens.reduce((a, id) => a + genScore(id), 0) / t.gens.length) * 100);
   const topicById = (id) => A.TOPICS.find((t) => t.id === id);
   const topicsOf = (f) => A.TOPICS.filter((t) => (t.fach || "mathe") === f);
-  const probeParts = (f, seed) => (f === "nw" ? N.probearbeit(seed) : f === "bio" ? BIO.probearbeit(seed) : A.probearbeit(seed));
-  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-LZK", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Neue Themen für die Mathe-LZK am 21.12. kommen bald. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht", neu: "Hier kommt bald der Stoff für die Musik-Arbeit am 9.12. Schick mir die Hefteinträge und Arbeitsblätter, dann baue ich Aufgaben dazu." } };
+  const probeParts = (f, seed) => (f === "nw" ? N.probearbeit(seed) : f === "bio" ? BIO.probearbeit(seed) : f === "musik" ? MU.probearbeit(seed) : A.probearbeit(seed));
+  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-LZK", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Neue Themen für die Mathe-LZK am 21.12. kommen bald. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht" } };
 
   // ---------- Sticker und Belohnungen ----------
   const STICKERS = [
@@ -317,7 +318,7 @@
   function vTopic() {
     const t = topicById(view.topic);
     return topbar(t.icon + " " + t.name, "home") + `<main class="topic">
-      <div class="merke"><b>Merke</b> ${esc(MERKE[t.id] || (N.MERKE || {})[t.id] || (BIO.MERKE || {})[t.id] || "")}</div>
+      <div class="merke"><b>Merke</b> ${esc(MERKE[t.id] || (N.MERKE || {})[t.id] || (BIO.MERKE || {})[t.id] || (MU.MERKE || {})[t.id] || "")}</div>
       <button class="big-act mix" data-act="startTopic" data-v="${t.id}"><span class="ico">${t.icon}</span><span><b>Alles gemischt üben</b><small>${ROUND} Aufgaben, werden mit dir schwerer</small></span></button>
       <h2 class="sec">Einzeln üben</h2>
       <ul class="skills">${t.gens.map((id) => { const g = S.gens[id], p = Math.round(genScore(id) * 100); const lv = g ? A.G[id].lvls.indexOf(g.lvl) : 0; return `<li><button data-act="startGen" data-v="${id}"><span class="sname">${A.G[id].name}</span><span class="slvl" title="Stufe">${A.G[id].lvls.map((_, i) => `<i class="${i <= lv && g ? "on" : ""}">${DOTS[Math.min(i, 2)]}</i>`).join("")}</span><span class="bar"><i style="width:${p}%"></i></span></button></li>`; }).join("")}</ul></main>`;
@@ -658,9 +659,9 @@
       <div class="row">${C.mochi("calm", S.wear.concat(["brille"]).filter((v, i, a) => a.indexOf(v) === i), 130)}<div>
       <h2>Wie eine echte Klassenarbeit</h2>
       <ul class="plain"><li>⏱️ <b>${S.set.examMin} Minuten</b> Zeit. Die Uhr läuft weiter, auch wenn du die App kurz verlässt.</li>
-      <li>${S.fach === "bio" ? "📄 8 Aufgabengruppen wie auf deinen Arbeitsblättern und im Buch: der Hund als Säugetier, Skelett und Gebiss (beschriften), Hunderassen und Hundearbeit, ein Welpe wird geboren, vom Wolf zum Hund, Körpersprache (Wolf A, B, C), Hund und Katze im Vergleich sowie Geruchssinn, Bedürfnisse und Hundehaltung." : S.fach === "nw" ? "📄 5 Aufgabengruppen wie auf deinen Arbeitsblättern: Sonnensystem und Planeten, Sterne und Monde, ein Tag auf der ISS und das Gradnetz der Erde (beschriften, ankreuzen, Lückentext, Rechnen)." : "📄 10 Aufgaben wie im Buch-Test auf Seite 37: Zahlenstrahl, Zahlwörter, Runden, Kopfrechnen, schriftlich rechnen, Platzhalter, Sachaufgaben, römische Zahlen, Zweiersystem, Diagramme, Fachbegriffe."}</li>
+      <li>${S.fach === "bio" ? "📄 8 Aufgabengruppen wie auf deinen Arbeitsblättern und im Buch: der Hund als Säugetier, Skelett und Gebiss (beschriften), Hunderassen und Hundearbeit, ein Welpe wird geboren, vom Wolf zum Hund, Körpersprache (Wolf A, B, C), Hund und Katze im Vergleich sowie Geruchssinn, Bedürfnisse und Hundehaltung." : S.fach === "musik" ? "📄 5 Aufgabengruppen wie auf deinen Arbeitsblättern: das Orchester (Aufstellung, Instrumentengruppen, Partitur), Notennamen im Violinschlüssel (auch auf Hilfslinien), Notenwerte und Pausen, Puls, Takt und Rhythmus sowie Wolfgang Amadeus Mozart." : S.fach === "nw" ? "📄 5 Aufgabengruppen wie auf deinen Arbeitsblättern: Sonnensystem und Planeten, Sterne und Monde, ein Tag auf der ISS und das Gradnetz der Erde (beschriften, ankreuzen, Lückentext, Rechnen)." : "📄 10 Aufgaben wie im Buch-Test auf Seite 37: Zahlenstrahl, Zahlwörter, Runden, Kopfrechnen, schriftlich rechnen, Platzhalter, Sachaufgaben, römische Zahlen, Zweiersystem, Diagramme, Fachbegriffe."}</li>
       <li>🤫 Keine Hilfe und kein „richtig/falsch“ während der Arbeit – erst am Ende.</li>
-      <li>📝 Beim schriftlichen Rechnen gibt es auch einen Punkt für den Überschlag.</li>
+      ${S.fach === "mathe" ? "<li>📝 Beim schriftlichen Rechnen gibt es auch einen Punkt für den Überschlag.</li>" : ""}
       <li>🎓 Am Ende bekommst du Punkte und eine Note – so ungefähr wie in der Schule.</li></ul></div></div>
       <div class="btns"><button class="btn soft" data-act="home">Noch nicht</button><button class="btn main" data-act="examStart">Los geht's!</button></div>
       <p class="small">Tipp: Leg dir Papier und Stift für Nebenrechnungen hin – wie in der Schule.</p></div></main>`;

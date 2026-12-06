@@ -29,17 +29,17 @@ async function open(size, test, seed) {
 }
 const S = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__EMMA.S)));
 
-// 1) Musik: angelegt, ohne Inhalt, mit Termin
+// 1) Musik: Reiter mit Themen und Termin
 {
   const { ctx, p } = await open();
   check(await p.locator(".fachtabs button").count() === 4 && await p.locator('.fachtabs button[data-v="musik"]').count() === 1, "Reiter Musik ist da (vier Fächer)");
   await p.click('.fachtabs button[data-v="musik"]');
   check(/Musik-Arbeit|geschafft/.test(await p.textContent(".countdown")), "Musik: Countdown nennt die Musik-Arbeit (oder, nach dem Termin, „geschafft“): " + (await p.textContent(".countdown")).trim());
   check((await S(p)).set.dateMusik === "2026-12-09", "Musik-Termin ist der 9.12.");
-  check(/kommt bald/.test(await p.textContent(".card.neu")) && /9\.12\./.test(await p.textContent(".card.neu")), "Musik: Hinweis, dass der Stoff bald kommt");
-  check(await p.locator(".acts").isVisible() === false && await p.locator(".topics").isVisible() === false && await p.locator(".goal").count() === 0, "Musik: keine leeren Knöpfe, Themen oder Eins-Karte");
+  check(await p.locator(".card.neu").count() === 0 && await p.locator(".tcard").count() === 5, "Musik: Stoff ist da (5 Themen), kein Hinweis „kommt bald“");
+  check(await p.locator(".acts").isVisible() && await p.locator(".topics").isVisible() && await p.locator(".goal").count() === 1, "Musik: Übungsknöpfe, Themen und Eins-Karte");
   check(await p.locator(".foot").isVisible(), "Orte & Outfits und Einstellungen bleiben erreichbar");
-  await p.reload(); await p.waitForSelector(".card.neu");
+  await p.reload(); await p.waitForSelector(".topics");
   check(await p.locator('.fachtabs button.on[data-v="musik"]').count() === 1, "Musik bleibt nach dem Neuladen gewählt");
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Musik: kein seitliches Scrollen auf dem Handy");
   check(p.errors.length === 0, "Musik ohne Fehler " + p.errors.join("|"));
