@@ -53,7 +53,7 @@ const solveIn = (p, sel, idx, wrong) => p.evaluate(([sel, idx, wrong]) => {
   const names = (await p.locator(".tcard .tname").allTextContents()).join("|");
   check(/Hund/.test(names) && /skelett/i.test(names) && /gebiss/i.test(names) && /Hunderassen/.test(names) && /Welpe/.test(names) && /Wolf/.test(names) && /Körpersprache/.test(names) && /Geruchssinn/.test(names) && /Hundehaltung/.test(names) && /Katze/.test(names), "Themen: Hund, Skelett, Gebiss, Rassen, Welpe, Wolf, Körpersprache, Geruchssinn, Hundehaltung, Katze");
   check(await p.locator(".tcard.extra").count() === 0 && /Katze im Vergleich/.test(names), "Hund und Katze im Vergleich steht auf dem Lernzettel");
-  check(await p.evaluate(() => window.__EMMA.S.set.dateBio) === "2026-12-04" && /Bio-Arbeit/.test(await p.textContent(".countdown")), "Termin der Bio-Arbeit ist der 4.12., Countdown nennt sie: " + (await p.textContent(".countdown")).trim());
+  check(await p.evaluate(() => window.__EMMA.S.set.dateBio) === "2026-12-04" && /Bio-Arbeit|geschafft/.test(await p.textContent(".countdown")), "Termin der Bio-Arbeit ist der 4.12., Countdown nennt sie (oder, nach dem Termin, „geschafft“): " + (await p.textContent(".countdown")).trim());
   check(await p.locator(".goal").count() === 1, "Karte „Mein Weg zur Eins“ auch in Biologie");
   await p.click('[data-act="settings"]'); await p.waitForSelector(".settings");
   await p.fill('[data-set="dateBio"]', "");

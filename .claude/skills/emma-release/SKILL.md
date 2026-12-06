@@ -1,0 +1,36 @@
+---
+name: emma-release
+description: Änderungen an der Lern-App „Capy & Schule“ (Mochi, das Capybara; Fächer Biologie, NW, Mathe, Musik) liefern, testen und veröffentlichen. Nutzen bei jeder Änderung an public/ oder tools/ in diesem Repository, beim Anheben der Versionsnummer, bei neuen Terminen, bei rotem CI und vor jedem Merge. Gilt nur für dieses Repository.
+---
+
+# Capy & Schule liefern
+
+Vanilla-JS-PWA ohne Build (Ordner `public/`), veröffentlicht über GitHub Pages (Workflow „Veröffentlichen“, `.github/workflows/pages.yml`). Der Vater hat erlaubt: **nach grünem CI selbst mergen.**
+
+## Ablauf
+1. **Neuer Branch von `origin/main`** (`claude/<thema>`). Nach einem Squash-Merge nie auf dem alten Branch weiterarbeiten.
+2. **Ändern, dann Version und Cache gemeinsam erhöhen:** `public/version.js` (`CAPY_VERSION.n`, `date`) und `CACHE = "capy-mathe-v<n>"` in `public/sw.js`. Neue Dateien in `public/index.html` **und** in `FILES` in `sw.js` eintragen (`tools/test-version.mjs`, `tools/test-offline.mjs` prüfen das).
+3. **Lokal alle Suiten aus `pages.yml`** (ca. 5 Minuten):
+   ```
+   grep -E "run: node" .github/workflows/pages.yml | sed 's/.*run: //'
+   ```
+   Jede Zeile ausführen. Schnell zuerst: `test-aufgaben.mjs 300`, `test-nw`, `test-bio`, `test-garderobe`, `test-lernen`. Danach die `e2e-*`-Suiten, `test-version` und `test-offline`.
+4. **Commit** mit den Attributionszeilen aus der Sitzung, **Push** (`git -c push.negotiate=true push -u origin <branch>`).
+5. **Draft-PR** per `gh api repos/jonathanbasler-a11y/schule-emma/pulls -f title=… -f head=… -f base=main -F draft=true -F body=@datei`. Danach PR-Aktivität abonnieren.
+6. **CI grün**: `gh api -X POST …/pulls/<n>/ccr/ready_for_review`, dann Squash-Merge mit `gh api -X PUT …/pulls/<n>/merge -f merge_method=squash -f sha=$(git rev-parse HEAD)`. Ein geratener SHA führt zu 409.
+7. **Veröffentlichung prüfen**: Der Workflow-Lauf zum Merge-Commit (`gh api "…/actions/runs?head_sha=<sha>"`) muss in `test` und `deploy` grün sein. Die Pages-Seite selbst ist aus der Sitzung gesperrt (Proxy 403). Den Vater bitten, oben in der App die Versionsnummer anzusehen.
+
+## Spielstand nie verlieren
+- `KEY = "capy-mathe-v1"` bleibt unverändert. Es gibt eine zweite Kopie, einen IndexedDB-Spiegel (`capy-save`) und die Sicherungsdatei (Einstellungen, Versions-Anzeige antippen). Test: `tools/e2e-sicherung.mjs`.
+- Neue Felder bekommen Standardwerte. Einmalige Umstellungen laufen über `S.flags.<name>` (Beispiele in `app.js`: `bio1`, `bioDate`, `fach2`, `fach3`, `ohneYuzu`). Jede Umstellung braucht einen Test mit altem Spielstand (Muster: `tools/e2e-faecher.mjs`, Abschnitt „Alter Stand“).
+- Neue Teile oder Sets zum Freischalten zählen ab `flags.xpBase` (`C.rebase`), damit nicht sofort alles frei ist. Freischalten bewusst langsam halten. Das Kind hat sich gewünscht, „dass es länger dauert, damit ich meine Energie behalte“.
+
+## Termine (Countdown)
+- Die Standardtermine stehen in der Migration (`set.date`, `dateNw`, `dateBio`, `dateMusik`), die Namen in `FACH[f].arb`. Korrekturen laufen über ein neues Flag, damit alte Stände mitkommen (Beispiel `fach3`).
+- **Tests dürfen nie an „heute“ hängen.** Nach dem Termin zeigt die App „Die Arbeit ist geschafft“. Countdown-Prüfungen mit Standardtermin akzeptieren deshalb `…-Arbeit|geschafft`. Für eine strenge Prüfung einen Termin weit in der Zukunft eintragen (z. B. `2099-01-10`). Vorfall: Seit dem 4.12. war `e2e-bio` rot, ohne dass die App kaputt war.
+
+## Fallen
+- Repository und Pages-Seite sind **öffentlich**: keine Namen, keine Noten, keine Fotos von Arbeiten oder Heften. Die Fotos zeigen oft den vollen Namen des Kindes. Sie werden nur gelesen, nie committet.
+- Der Sicherheits-Check blockiert gelegentlich `sed` oder Heredoc-Befehle als Fehlalarm. Dann das Edit-Werkzeug nehmen und nichts umgehen.
+- Bei rotem CI: Log per `gh api …/actions/jobs/<job_id>/logs | grep FAIL`. Einmal wiederholen ist erlaubt, ein zweiter Fehlschlag ist echt. Nie einen Test abschalten.
+- Neues Fach oder neues Thema: feste Zählungen in `e2e-bio.mjs`, `e2e-faecher.mjs` und `e2e-nw.mjs` (Reiter, `.tcard`) mit anpassen.
