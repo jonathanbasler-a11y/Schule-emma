@@ -29,6 +29,8 @@ jobs:
         run: node tools/test-nw.mjs
       - name: Biologie (Aufgaben und Zeichnungen)
         run: node tools/test-bio.mjs
+      - name: Musik (Aufgaben, Notennamen, Zeichnungen)
+        run: node tools/test-musik.mjs
       - name: Garderobe und Orte
         run: node tools/test-garderobe.mjs
       - name: Lernen lernen (Logik)
@@ -45,6 +47,8 @@ jobs:
         run: node tools/e2e-nw.mjs
       - name: Biologie im Browser
         run: node tools/e2e-bio.mjs
+      - name: Musik im Browser
+        run: node tools/e2e-musik.mjs
       - name: Fächer Musik und Mathe im Browser
         run: node tools/e2e-faecher.mjs
       - name: Winter-Design und Garderobe im Browser

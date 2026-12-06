@@ -44,6 +44,20 @@ assert.ok(A.ueOk("200 · 300 = 60000", 179 * 314));
 assert.ok(A.ueOk("5000 + 101000 + 1000 = 107000", 4807 + 100700 + 904));
 assert.ok(!A.ueOk("31406", 31406), "genau ausgerechnet ist kein Überschlag");
 assert.ok(!A.ueOk("50000", 31406), "zu weit weg");
+assert.ok(A.ueOk("200 + 300 · 2 = 800", 795) && A.ueOk("2000 + 30 · 100", 5000) && !A.ueOk("2000 + 30 · 100", 9000), "Punkt vor Strich im eigenen Rechner (ohne eval)");
+// Schulweg: jede Zahl auf die höchste Stelle gerundet gilt, auch wenn es weiter als 25 % weg liegt – aber nur richtig gerechnet
+assert.ok(A.ueOk("60000 − 40000 = 20000", 14880, [56092, 41212]), "auf die höchste Stelle gerundet ist ein Überschlag");
+assert.ok(A.ueOk("60000 − 40000", 14880, [56092, 41212]), "… auch ohne Ergebnis");
+assert.ok(!A.ueOk("60000 − 40000 = 30000", 14880, [56092, 41212]), "… aber nicht falsch gerechnet");
+assert.ok(!A.ueOk("60000 − 40000 = 20000", 14880), "ohne die Zahlen der Aufgabe zählt nur die Nähe");
+assert.ok(A.ueOk("10000 : 20 = 500", 14671 / 17, [14671, 17]), "beim Teilen ebenso");
+// Mochis Beispiel-Überschlag wird von der Aufgabe selbst immer angenommen (Vorfall: „60 000 − 40 000“ als Beispiel, dann „passt nicht ganz“)
+for (let s = 1; s <= 1500; s++) for (const g of ["schrift.add", "schrift.sub", "schrift.mul", "schrift.div"]) for (const l of [1, 2, 3]) {
+  const t = A.make(g, l, s);
+  if (t.kind !== "written") continue;
+  const r = t.check({ ue: A.ueBeispiel(t.op, t.nums), res: String(t.res), rest: String(t.rest || "") });
+  assert.ok(r.ok && r.ue === true, `Beispiel-Überschlag wird angenommen: ${g} ${t.nums.join(" " + t.op + " ")} → ${A.ueBeispiel(t.op, t.nums)}`);
+}
 // Noten
 assert.equal(A.note(100).txt, "1");
 assert.equal(A.note(92).txt, "1−");

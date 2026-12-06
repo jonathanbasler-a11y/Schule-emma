@@ -7,13 +7,13 @@ description: Aufgaben, Themen, Probearbeiten und Zeichnungen für die App „Cap
 
 ## Aufbau
 - **Fächer:** `FACH` in `public/app.js` (Symbol, Name, Reiter, `arb` = Name der Arbeit im Countdown, `head`, optional `neu`). Die Reiter-Liste steht in `vHome` (`["bio", "nw", "mathe", "musik"]`).
-- **Ein Fach, eine Datei:** `public/bio.js` und `public/nw.js` als Vorbild, Mathe in `public/aufgaben.js`. Die Datei enthält:
+- **Ein Fach, eine Datei:** `public/bio.js`, `public/nw.js` und `public/musik.js` als Vorbild, Mathe in `public/aufgaben.js`. Die Datei enthält:
   - Datenlisten (Fakten, Wahr/Falsch, Lückentexte),
   - Erzeuger `gen(id, topic, name, (r) => …)` mit Aufgabenarten wie `textTask` und Auswahl,
   - Themen (`{ id, name, icon, lern: true, fach }`; ohne `lern: true` erscheint ein Thema als Extra, nicht auf dem Lernzettel),
   - `MERKE`-Texte je Thema,
   - `probearbeit(seed)` mit Gruppen wie in der echten Arbeit.
-- **Zeichnungen** sind eigene SVGs (`skelettSvg`, `gebissSvg`, `wolfSvg`) mit Beschriftungsfeldern. Koordinaten als Zahlen-Arrays, keine zusammengesetzten Pfad-Strings (Vorfall: kaputte Ohren „M0+22“).
+- **Zeichnungen** sind eigene SVGs (`skelettSvg`, `gebissSvg`, `wolfSvg`, in Musik `staffSvg`, `rhythmSvg`, `orchesterSvg`) mit Beschriftungsfeldern. Koordinaten als Zahlen-Arrays, keine zusammengesetzten Pfad-Strings (Vorfall: kaputte Ohren „M0+22“).
 - Neue Datei: `index.html`, `sw.js` (`FILES`), Version, siehe Skill `emma-release`.
 
 ## Aus Fotos arbeiten
@@ -30,6 +30,8 @@ description: Aufgaben, Themen, Probearbeiten und Zeichnungen für die App „Cap
 - Freischalten neuer Teile oder Orte bleibt langsam, siehe `emma-release`.
 
 ## Tests
-- `tools/test-<fach>.mjs`: Datenlisten vollständig, jede Aufgabe lösbar, akzeptierte Antworten eindeutig, Zeichnungen enthalten alle Teile.
+- `tools/test-<fach>.mjs`: Datenlisten vollständig, jede Aufgabe lösbar, akzeptierte Antworten eindeutig, Zeichnungen enthalten alle Teile. Wo es geht, die Antwort **aus der Zeichnung zurücklesen** (Musik: Notenname aus der Höhe des Notenkopfs, Schläge aus den Notenköpfen), statt nur die Daten mit sich selbst zu vergleichen.
+- Abwechslung so messen wie die App: Frage **und** Antwort (`q + "|" + answer`), nicht nur die Frage.
 - `tools/e2e-<fach>.mjs`: Themen sichtbar, eine Runde spielen, Probearbeit, Handy-Breite ohne seitliches Scrollen, alter Spielstand.
 - Neues Thema oder Fach: feste Zählungen anpassen (`.tcard`-Anzahl, Reiter in `e2e-bio`, `e2e-faecher`, `e2e-nw`) und in `pages.yml` eintragen.
+- Einmaliges Umschalten auf ein neues Fach (`S.flags.<fach>1`, in `fresh()` schon `true`): Tests mit alten Spielständen, die ein anderes Fach erwarten, brauchen dann dieses Flag im Stand (Beispiel `e2e-bio`, Abschnitt 5).
