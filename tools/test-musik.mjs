@@ -83,9 +83,22 @@ for (const k of ["streicher", "holz", "blech", "schlag"]) {
   const svg = M.orchesterSvg(k), hl = [...svg.matchAll(/fill="#ffd6dc"[^>]*data-gruppe="([a-z]+)"/g)].map((m) => m[1]);
   ok(hl.length >= 1 && hl.every((g) => g === k), "Orchester-Bild markiert nur " + k);
 }
-// Reihenfolge von vorne nach hinten: kleinster Radius der Gruppe wächst
-const rad = (k) => Math.min(...[...M.orchesterSvg(k).matchAll(/A(\d+) /g)].map((m) => Number(m[1])));
-ok(rad("streicher") === 40, "Streicher ganz vorne");
+// Aufstellung wie auf dem Arbeitsblatt, je Gruppe aus der Zeichnung zurückgelesen:
+// Streicher vorne links und rechts, Holzbläser in der Mitte direkt vor dem Dirigenten, dahinter Blech, ganz hinten Schlagwerk
+const segs = (k) => [...M.orchesterSvg(null).matchAll(/<path d="([^"]+)"[^>]*data-gruppe="([a-z]+)"/g)].filter((m) => m[2] === k).map((m) => {
+  const n = m[1].match(/-?\d+(\.\d+)?/g).map(Number); // M x1 y1 A r1 r1 0 b 0 x2 y2 L x3 y3 A r0 r0 0 b 1 x4 y4
+  return { r0: n[11], r1: n[2], pts: [[n[0], n[1]], [n[7], n[8]], [n[9], n[10]], [n[16], n[17]]] };
+});
+const rmin = (k) => Math.min(...segs(k).map((g) => g.r0)), xs = (k) => segs(k).flatMap((g) => g.pts.map((p) => p[0]));
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+ok(segs("streicher").length >= 2 && Math.min(...xs("streicher")) < 125 && Math.max(...xs("streicher")) > 380 && rmin("streicher") === 40, "Streicher vorne links und rechts");
+ok(rmin("holz") < 100 && Math.abs(mean(xs("holz")) - 250) < 5 && Math.min(...xs("holz")) > 150 && Math.max(...xs("holz")) < 350, "Holzbläser in der Mitte, direkt vor dem Dirigenten");
+ok(rmin("holz") < rmin("blech") && rmin("blech") < rmin("schlag") && rmin("schlag") >= Math.max(...["holz", "blech"].map((k) => Math.max(...segs(k).map((g) => g.r1)))), "von vorne nach hinten: Holz, Blech, Schlagwerk ganz hinten");
+// keine zwei Flächen überdecken sich (Winkelbereich und Radius)
+const flat = ["streicher", "holz", "blech", "schlag"].flatMap((k) => segs(k).map((g) => ({ k, r0: g.r0, r1: g.r1, a: g.pts.map(([x, y]) => (Math.atan2(262 - y, x - 250) * 180) / Math.PI) })));
+const span = (g) => [Math.min(...g.a), Math.max(...g.a)];
+ok(flat.every((g, i) => flat.every((h, j) => j <= i || g.r1 <= h.r0 || h.r1 <= g.r0 || span(g)[1] <= span(h)[0] + 0.5 || span(h)[1] <= span(g)[0] + 0.5)), "Orchester-Flächen überdecken sich nicht");
+ok(M.NOTEN_FAKTEN.some(([, a]) => a === "Eine Giraffe hat Durchfall.") && /Durchfall/.test(M.MERKE.noten), "Merksatz wie auf dem Blatt: Eine Giraffe hat Durchfall");
 
 // ---- Wahr/Falsch ausgewogen, Antworten verschieden ----
 for (const [nm, list] of [["Noten", M.NOTEN_STIMMT], ["Werte", M.WERT_STIMMT], ["Takt", M.TAKT_STIMMT], ["Orchester", M.ORCH_STIMMT], ["Mozart", M.MOZART_STIMMT]]) {
@@ -144,6 +157,14 @@ ok(!A.make("mu.note", 2, 3).check("b").ok || A.make("mu.note", 2, 3).answer === 
 const findT = (id, lvl, pred) => { for (let i = 1; i < 3000; i++) { const t = A.make(id, lvl, i); if (pred(t)) return t; } return null; };
 const tv = findT("mu.mozart.steckbrief", 2, (t) => /Freund/.test(t.q));
 ok(tv && tv.check("Haydn").ok && tv.check("Joseph Haydn").ok && !tv.check("Beethoven").ok, "Steckbrief: Haydn oder Joseph Haydn");
+const tl = findT("mu.mozart.steckbrief", 3, (t) => /Land/.test(t.q));
+ok(tl && ["Frankreich", "niederlande", "Holland", "England", "Belgien", "Italien", "oesterreich"].every((a) => tl.check(a).ok) && !tl.check("Spanien").ok && /England/.test(tl.solution), "Probe: ein Land, in das Mozart reiste");
+const tw = findT("mu.mozart.steckbrief", 3, (t) => /Werk/.test(t.q));
+ok(tw && ["Requiem", "Zauberflöte", "Eine kleine Nachtmusik", "kleine nachtmusik"].every((a) => tw.check(a).ok) && !tw.check("Mondscheinsonate").ok, "Probe: ein Werk von Mozart");
+const th = findT("mu.mozart.steckbrief", 3, (t) => /Haus/.test(t.q));
+ok(th && th.check("Geburtshaus").ok && th.check("Mozarts Geburtshaus").ok && !th.check("Wohnhaus").ok && /Salzburg/.test(th.solution), "Probe: Kennst du das Haus? (Geburtshaus)");
+const tk = findT("mu.mozart.fakt", 2, (t) => /Heimreise/.test(t.q));
+ok(tk && tk.answer === "Typhus und später noch Pocken", "Heimreise: Typhus und später noch Pocken");
 const ti = findT("mu.orch.instr", 3, (t) => /Holzbläser/.test(t.q));
 ok(ti && ti.check("Fagott").ok && ti.check("Klarinette").ok && ti.check("floete").ok && !ti.check("Trompete").ok, "Instrument der Holzbläser frei eingeben");
 const tn = findT("mu.note", 3, (t) => t.answer === "c");

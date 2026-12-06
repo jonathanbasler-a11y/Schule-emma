@@ -114,10 +114,10 @@
     return `M${x1} ${y1} A${r1} ${r1} 0 ${big} 0 ${x2} ${y2} L${x3} ${y3} A${r0} ${r0} 0 ${big} 1 ${x4} ${y4} Z`;
   };
   const SITZ = [
-    ["streicher", [[40, 96, 0, 180], [96, 150, 0, 30]]],
-    ["holz", [[96, 150, 30, 150]]],
-    ["blech", [[150, 196, 25, 155]]],
-    ["schlag", [[196, 236, 30, 150]]],
+    ["streicher", [[40, 130, 118, 180], [40, 130, 0, 62], [130, 236, 0, 32]]], // vorne links und rechts, Kontrabässe hinten rechts
+    ["holz", [[56, 130, 62, 118]]], // Mitte, direkt vor dem Dirigenten
+    ["blech", [[130, 186, 32, 160]]],
+    ["schlag", [[186, 236, 40, 140]]],
   ];
   function orchesterSvg(hl) {
     const cx = 250, cy = 262;
@@ -145,7 +145,7 @@
   const NOTEN_FAKTEN = [
     ["Wie heißen die Noten auf den fünf Linien, von unten nach oben?", "e – g – h – d – f", ["f – a – c – e – g", "c – d – e – f – g", "e – f – g – a – h"]],
     ["Wie heißen die Noten in den vier Zwischenräumen, von unten nach oben?", "f – a – c – e", ["e – g – h – d", "c – e – g – h", "f – g – a – h"]],
-    ["Welcher Merksatz hilft bei den Noten auf den Linien (e, g, h, d, f)?", "Eine Giraffe hat dicke Füße.", ["Faule Affenchillen eben.", "Alle Kinder lernen Noten.", "Cola, dann essen, fertig."]],
+    ["Welcher Merksatz hilft bei den Noten auf den Linien (e, g, h, d, f)?", "Eine Giraffe hat Durchfall.", ["Faule Affen chillen eben.", "Alle Kinder lernen Noten.", "Cola, dann essen, fertig."]],
     ["Wie heißt im Deutschen der Ton zwischen a und c?", "h", ["b", "g", "d"]],
     ["Welche Tonreihe ist richtig (aufsteigend)?", "c – d – e – f – g – a – h – c", ["c – d – e – f – g – a – b – c", "a – b – c – d – e – f – g – a", "c – e – g – h – d – f – a – c"]],
     ["Was sind Hilfslinien?", "Kurze Linien für Noten, die über oder unter den fünf Notenlinien stehen", ["Die fünf langen Linien des Notensystems", "Striche, die einen Takt beenden", "Linien, an denen man die Lautstärke abliest"]],
@@ -243,9 +243,9 @@
   const ORCH_FAKTEN = [
     ["Was ist eine Partitur?", "Ein Notenbuch, in dem die Stimmen aller Instrumente untereinander stehen – man sieht, wer wann was spielt.", ["Ein Holzblasinstrument", "Der Platz des Dirigenten vor dem Orchester", "Ein kurzes Stück nur für Trommeln"]],
     ["Wer leitet das Orchester und liest dabei in der Partitur?", "der Dirigent (die Dirigentin)", ["der erste Geiger", "der Paukist", "das Publikum"]],
-    ["Welche Gruppe sitzt ganz vorne, im Halbkreis um den Dirigenten?", "Streicher", ["Blechbläser", "Schlagwerk", "Holzbläser"]],
+    ["Welche Gruppe sitzt vorne links und vorne rechts vom Dirigenten?", "Streicher", ["Blechbläser", "Schlagwerk", "Holzbläser"]],
     ["Welche Gruppe sitzt ganz hinten?", "Schlagwerk", ["Streicher", "Holzbläser", "Violinen"]],
-    ["Welche Gruppe sitzt in der Mitte, direkt hinter den Streichern?", "Holzbläser", ["Schlagwerk", "Blechbläser", "Kontrabässe"]],
+    ["Welche Gruppe sitzt in der Mitte, direkt vor dem Dirigenten zwischen den Streichern?", "Holzbläser", ["Schlagwerk", "Blechbläser", "Kontrabässe"]],
     ["Welche Gruppe sitzt zwischen den Holzbläsern und dem Schlagwerk?", "Blechbläser", ["Streicher", "Violinen", "Dirigent"]],
     ["Welches Streichinstrument ist das größte und klingt am tiefsten?", "Kontrabass", ["Violine", "Bratsche", "Cello"]],
     ["Welches Instrument gehört nicht zu den Holzbläsern?", "Trompete", ["Oboe", "Fagott", "Klarinette"]],
@@ -261,6 +261,7 @@
     ["Die Posaune ist ein Holzblasinstrument.", false], ["Das Fagott gehört zu den Holzbläsern.", true], ["Das Cello gehört zu den Blechbläsern.", false],
     ["In der Partitur stehen die Stimmen aller Instrumente untereinander.", true], ["Der Dirigent spielt im Orchester die Pauke.", false],
     ["Das Horn gehört zu den Blechbläsern.", true], ["Der Kontrabass ist das kleinste Streichinstrument.", false], ["Die Oboe gehört zu den Holzbläsern.", true], ["Die Trompete ist ein Streichinstrument.", false],
+    ["Die Holzbläser sitzen in der Mitte, direkt vor dem Dirigenten.", true], ["Die Kontrabässe sitzen ganz vorne in der Mitte.", false],
   ];
 
   // ---------- Daten: Wolfgang Amadeus Mozart ----------
@@ -282,8 +283,8 @@
     ["In welche Länder reiste Mozart als Kind?", "Holland, Belgien, Frankreich und England", ["Spanien, Portugal und Griechenland", "Amerika und Kanada", "nur durch Österreich"]],
     ["In welchen großen Städten gaben die Mozarts Konzerte?", "in Paris und London", ["in Rom und Madrid", "in Berlin und Moskau", "in New York und Tokio"]],
     ["Vor wem spielte Mozart in Österreich und sprang danach auf ihren Schoß?", "vor Kaiserin Maria Theresia", ["vor seiner Mutter", "vor Constanze", "vor der Königin von England"]],
-    ["Welche schweren Krankheiten hatte Wolfgang auf den Reisen?", "Typhus und Pocken", ["Masern und Mumps", "Schnupfen und Husten", "keine"]],
-    ["Wie reisten die Mozarts?", "mit der Postkutsche", ["mit der Eisenbahn", "mit dem Flugzeug", "zu Fuß"]],
+    ["Welche schweren Krankheiten hatten Wolfgang und Nannerl auf der Heimreise?", "Typhus und später noch Pocken", ["Masern und Mumps", "Schnupfen und Husten", "keine"]],
+    ["Wie reisten die Mozarts?", "in einer unbequemen, ungeheizten Postkutsche", ["mit der Eisenbahn", "mit dem Flugzeug", "in einer bequemen, geheizten Kutsche"]],
     ["Welcher Komponist war Mozarts bester Freund?", "Joseph Haydn", ["Ludwig van Beethoven", "Johann Sebastian Bach", "Leopold Mozart"]],
     ["Welcher junge Komponist besuchte Mozart 1787, um bei ihm zu lernen?", "Ludwig van Beethoven", ["Joseph Haydn", "Leopold Mozart", "Kaiser Joseph II."]],
     ["Welches berühmte Stück schrieb Mozart 1787?", "die Kleine Nachtmusik", ["das Weihnachtsoratorium", "die Mondscheinsonate", "Alle meine Entchen"]],
@@ -318,7 +319,7 @@
     ["Mozart hatte ein absolutes Gehör.", true], ["Mozart konnte ein Musikstück nach einmaligem Hören nachspielen.", true], ["Als Kind spielte Mozart vor Kaiserin Maria Theresia.", true],
     ["Mozart heiratete Aloysia Weber.", false], ["Mozart heiratete Constanze.", true], ["Joseph Haydn war Mozarts bester Freund.", true],
     ["Beethoven war Mozarts Vater.", false], ["Mozarts Requiem blieb unvollendet.", true], ["Mozart starb in Salzburg.", false], ["Mozart wurde nur 35 Jahre alt.", true],
-    ["Die Zauberflöte ist eine Oper von Mozart.", true], ["Die Postkutsche schaffte über 200 Kilometer am Tag.", false], ["Mozart wurde Hofkapellmeister beim Kaiser.", false], ["Der Name Amadeus bedeutet Gottlieb.", true],
+    ["Die Zauberflöte ist eine Oper von Mozart.", true], ["Die Postkutsche schaffte über 200 Kilometer am Tag.", false], ["Die Reisen in der Kutsche waren bequem und warm.", false], ["Auf der Heimreise waren Wolfgang und Nannerl todkrank.", true], ["Mozart wurde Hofkapellmeister beim Kaiser.", false], ["Der Name Amadeus bedeutet Gottlieb.", true],
   ];
   const MOZART_STECKBRIEF = [
     ["Wie heißt Mozarts Vater mit Vornamen?", ["Leopold"]],
@@ -333,6 +334,9 @@
     ["Was bedeutet Amadeus auf Deutsch?", ["Gottlieb"]],
     ["Wie heißt Mozarts berühmte Musik aus dem Jahr 1787 (… Nachtmusik)?", ["Kleine Nachtmusik", "Eine kleine Nachtmusik"]],
     ["Wie nennt man eine Totenmesse mit einem Fremdwort?", ["Requiem"]],
+    ["„Kennst du das Haus?“ In Salzburg kann man ein besonderes Haus von Mozart besuchen. Was für ein Haus ist das?", ["Geburtshaus", "Mozarts Geburtshaus", "Mozart Geburtshaus", "das Geburtshaus", "das Geburtshaus von Mozart", "Geburtshaus von Mozart", "Mozarts Geburtshaus in Salzburg"], "Mozarts Geburtshaus in Salzburg"],
+    ["Nenne ein Land, in das Mozart reiste.", ["Holland", "Niederlande", "die Niederlande", "Belgien", "Frankreich", "England", "Italien", "Österreich"], "Holland (Niederlande), Belgien, Frankreich, England, Italien oder Österreich"],
+    ["Nenne ein Werk (Musikstück) von Mozart.", ["Eine kleine Nachtmusik", "Kleine Nachtmusik", "Die Zauberflöte", "Zauberflöte", "Requiem", "das Requiem"], "Eine kleine Nachtmusik, Die Zauberflöte oder das Requiem"],
   ];
   const MOZART_LUECKEN = [
     ["Mozart wurde am 27. Januar 1756 in ___ geboren.", ["Salzburg"], "Salzburg, Wien, Bonn"],
@@ -349,7 +353,7 @@
 
   // ---------- Generatoren: Notennamen ----------
   const range = (lvl) => (lvl === 1 ? [0, 8] : lvl === 2 ? [-1, 9] : [-2, 10]);
-  const NOTE_HINTS = ["Linien von unten: e – g – h – d – f („Eine Giraffe hat dicke Füße“). Zwischenräume von unten: f – a – c – e.", "Unter der untersten Linie hängt das d, auf der ersten Hilfslinie unten steht das c. Über der obersten Linie sitzt das g, auf der Hilfslinie oben steht das a."];
+  const NOTE_HINTS = ["Linien von unten: e – g – h – d – f („Eine Giraffe hat Durchfall“, in „Durchfall“ stecken d und f). Zwischenräume von unten: f – a – c – e.", "Unter der untersten Linie hängt das d, auf der ersten Hilfslinie unten steht das c. Über der obersten Linie sitzt das g, auf der Hilfslinie oben steht das a."];
   gen("mu.note", "noten", "Wie heißt die Note?", (r, lvl) => {
     const [lo, hi] = range(lvl), p = r.int(lo, hi), name = nameOf(p);
     const q = `<div class="nwfigw">${staffSvg([p])}</div>Wie heißt die Note im Violinschlüssel?`;
@@ -465,7 +469,7 @@
   });
 
   // ---------- Generatoren: Orchester ----------
-  const ORCH_HINTS = ["Streicher: Violine, Bratsche, Cello, Kontrabass. Holzbläser: Flöte, Oboe, Klarinette, Fagott. Blechbläser: Trompete, Horn, Posaune, Tuba. Schlagwerk: Pauken, Becken, Trommeln, Triangel.", "Aufstellung von vorne nach hinten: Streicher (um den Dirigenten), Holzbläser in der Mitte, dahinter Blechbläser, ganz hinten das Schlagwerk."];
+  const ORCH_HINTS = ["Streicher: Violine, Bratsche, Cello, Kontrabass. Holzbläser: Flöte, Oboe, Klarinette, Fagott. Blechbläser: Trompete, Horn, Posaune, Tuba. Schlagwerk: Pauken, Becken, Trommeln, Triangel.", "Aufstellung: vorne links und rechts die Streicher (die Kontrabässe hinten rechts), in der Mitte direkt vor dem Dirigenten die Holzbläser, dahinter die Blechbläser, ganz hinten das Schlagwerk."];
   gen("mu.orch.gruppe", "orchester", "Zu welcher Gruppe gehört das Instrument?", (r, lvl) => {
     const [ins, gr, acc] = r.pick(INSTR);
     const q = `Zu welcher Instrumentengruppe gehört <b>${ins}</b>?`;
@@ -497,7 +501,8 @@
       ["Wie heißt die Gruppe mit Flöte, Oboe, Klarinette und Fagott?", ["Holzbläser", "Holzblasinstrumente"]],
       ["Wie heißt die Gruppe mit Trompete, Horn, Posaune und Tuba?", ["Blechbläser", "Blechblasinstrumente"]],
       ["Wie heißt die Gruppe mit Violine, Bratsche, Cello und Kontrabass?", ["Streicher", "Streichinstrumente"]],
-      ["Welche Instrumentengruppe sitzt ganz vorne um den Dirigenten?", ["Streicher", "Streichinstrumente"]],
+      ["Welche Instrumentengruppe sitzt vorne links und rechts vom Dirigenten?", ["Streicher", "Streichinstrumente"]],
+      ["Welche Instrumentengruppe sitzt in der Mitte, direkt vor dem Dirigenten?", ["Holzbläser", "Holzblasinstrumente"]],
       ["Welche Instrumentengruppe sitzt ganz hinten im Orchester?", ["Schlagwerk", "Schlaginstrumente"]],
       ["Wie heißt das Streichinstrument, das man zwischen den Knien hält und das tiefer klingt als die Bratsche?", ["Cello", "Violoncello"]],
     ]);
@@ -513,8 +518,8 @@
   });
   gen("mu.mozart.stimmt", "mozart", "Mozart: Stimmt das?", (r) => stimmtTask(r, MOZART_STIMMT, MOZ_HINTS[0]));
   gen("mu.mozart.steckbrief", "mozart", "Mozart-Steckbrief (wie in der Probe)", (r) => {
-    const [q, acc] = r.pick(MOZART_STECKBRIEF);
-    return textTask({ q, accept: acc, hints: [MOZ_HINTS[1], "Das Wort beginnt mit " + acc[0][0].toUpperCase() + "."], solution: acc[0] });
+    const [q, acc, sol] = r.pick(MOZART_STECKBRIEF);
+    return textTask({ q, accept: acc, hints: [MOZ_HINTS[1], sol ? "Zum Beispiel: " + acc[0][0].toUpperCase() + "…" : "Das Wort beginnt mit " + acc[0][0].toUpperCase() + "."], solution: sol || acc[0] });
   });
   gen("mu.mozart.luecke", "mozart", "Mozart: Lückentext", (r, lvl) => lueckeTask(r, MOZART_LUECKEN, lvl));
 
@@ -528,11 +533,11 @@
   ];
   MUT.forEach((t) => { t.gens = Object.values(G).filter((g) => g.topic === t.id).map((g) => g.id); TOPICS.push(t); });
   const MERKE = {
-    orchester: "Vier Instrumentengruppen: Streicher (Violine, Bratsche, Cello, Kontrabass), Holzbläser (Flöte, Oboe, Klarinette, Fagott), Blechbläser (Trompete, Horn, Posaune, Tuba), Schlagwerk (Pauken, Becken, Trommeln, Triangel). Aufstellung: vorne um den Dirigenten die Streicher, in der Mitte die Holzbläser, dahinter die Blechbläser, ganz hinten das Schlagwerk. Auf dem Arbeitsblatt: Streicher gelb, Holzbläser grün, Blechbläser blau, Schlagwerk pink/rot. Die Partitur ist das Notenbuch, in dem alle Stimmen untereinander stehen: Man sieht, wer wann was spielt.",
-    noten: "Noten liegen auf den Linien oder in den Zwischenräumen, entscheidend ist der Notenkopf. Linien von unten: e – g – h – d – f („Eine Giraffe hat dicke Füße“). Zwischenräume von unten: f – a – c – e. Unter der untersten Linie hängt das d, auf der Hilfslinie darunter steht das c. Über der obersten Linie sitzt das g, auf der Hilfslinie darüber steht das a. Tonreihe: c – d – e – f – g – a – h – c (im Deutschen h, nicht b).",
+    orchester: "Vier Instrumentengruppen: Streicher (Violine, Bratsche, Cello, Kontrabass), Holzbläser (Flöte, Oboe, Klarinette, Fagott), Blechbläser (Trompete, Horn, Posaune, Tuba), Schlagwerk (Pauken, Becken, Trommeln, Triangel). Aufstellung: vorne links und rechts die Streicher (die Kontrabässe hinten rechts), in der Mitte direkt vor dem Dirigenten die Holzbläser, dahinter die Blechbläser, ganz hinten das Schlagwerk. Auf dem Arbeitsblatt: Streicher gelb, Holzbläser grün, Blechbläser blau, Schlagwerk pink/rot. Die Partitur ist das Notenbuch, in dem alle Stimmen untereinander stehen: Man sieht, wer wann was spielt.",
+    noten: "Noten liegen auf den Linien oder in den Zwischenräumen, entscheidend ist der Notenkopf. Linien von unten: e – g – h – d – f („Eine Giraffe hat Durchfall“, in „Durchfall“ stecken d und f). Zwischenräume von unten: f – a – c – e. Unter der untersten Linie hängt das d, auf der Hilfslinie darunter steht das c. Über der obersten Linie sitzt das g, auf der Hilfslinie darüber steht das a. Tonreihe: c – d – e – f – g – a – h – c (im Deutschen h, nicht b).",
     werte: "Ganze Note = 4 Schläge (hohler Kopf, kein Hals). Halbe Note = 2 Schläge (hohler Kopf mit Hals). Viertelnote = 1 Schlag (ausgefüllt mit Hals). Achtelnote = ½ Schlag (mit Fähnchen; zwei Achtel oft mit Balken). Zu jeder Note gibt es eine Pause gleicher Länge: Die Ganze Pause hängt unter der Linie, die Halbe Pause sitzt auf der Linie.",
     takt: "Puls (Grundschlag): gleichmäßig aufeinanderfolgende Schläge, er gibt das Tempo an (schnell wie ein Gepard, langsam wie eine Schnecke). Takt: Bestimmte Schläge werden regelmäßig betont (leichte und schwere Schläge), so wird der Grundschlag in Gruppen gegliedert; der erste Schlag ist betont. Rhythmus: Die gespielten Töne fallen nicht immer mit dem Grundschlag zusammen. Taktangabe: oben die Anzahl der Grundschläge, unten der Notenwert (2/4, 3/4, 4/4).",
-    mozart: "Wolfgang Amadeus Mozart: geboren am 27. Januar 1756 in Salzburg, gestorben am 5. Dezember 1791 in Wien (35 Jahre). Vater Leopold, Mutter Anna Maria, Schwester Maria Anna (Nannerl, 5 Jahre älter). Von 7 Kindern überlebten nur 2. Amadeus = Gottlieb (amare = lieben, deus = Gott). Wunderkind: Klavier mit 3, Geige mit 4, absolutes Gehör. Mit 8 Jahren große Reise (Holland, Belgien, Frankreich, England, Konzerte in Paris und London, Kaiserin Maria Theresia). Keine Schule, der Vater unterrichtete ihn. Frau: Constanze (Heirat 1782), lebte in Wien. Freund: Joseph Haydn. 1787 besuchte ihn der 16-jährige Beethoven. Werke: Kleine Nachtmusik, Die Zauberflöte, Requiem (Totenmesse, unvollendet).",
+    mozart: "Wolfgang Amadeus Mozart: geboren am 27. Januar 1756 in Salzburg, gestorben am 5. Dezember 1791 in Wien (35 Jahre). Vater Leopold, Mutter Anna Maria, Schwester Maria Anna (Nannerl, 5 Jahre älter). Von 7 Kindern überlebten nur 2. Amadeus = Gottlieb (amare = lieben, deus = Gott). Wunderkind: Klavier mit 3, Geige mit 4, absolutes Gehör. Mit 8 Jahren große Reise (Holland, Belgien, Frankreich, England, Konzerte in Paris und London, Kaiserin Maria Theresia), später drei Reisen nach Italien. Gereist wurde in einer unbequemen, ungeheizten Postkutsche (höchstens 50 km am Tag); auf der Heimreise waren Wolfgang und Nannerl todkrank (Typhus, später noch Pocken). Sein Geburtshaus steht in Salzburg. Keine Schule, der Vater unterrichtete ihn. Frau: Constanze (Heirat 1782), lebte in Wien. Freund: Joseph Haydn. 1787 besuchte ihn der 16-jährige Beethoven. Werke: Kleine Nachtmusik, Die Zauberflöte, Requiem (Totenmesse, unvollendet).",
   };
 
   // ---------- Probearbeit Musik ----------
