@@ -7,6 +7,8 @@ description: Änderungen an der Lern-App „Capy & Schule“ (Mochi, das Capybar
 
 Vanilla-JS-PWA ohne Build (Ordner `public/`), veröffentlicht über GitHub Pages (Workflow „Veröffentlichen“, `.github/workflows/pages.yml`). Der Vater hat erlaubt: **nach grünem CI selbst mergen.**
 
+Offene Wünsche des Vaters stehen in `BACKLOG.md` im Repo-Stamm. Neue Wünsche, die nicht sofort gebaut werden, dort eintragen; Erledigtes abhaken.
+
 ## Ablauf
 1. **Neuer Branch von `origin/main`** (`claude/<thema>`). Nach einem Squash-Merge nie auf dem alten Branch weiterarbeiten.
 2. **Ändern, dann Version und Cache gemeinsam erhöhen:** `public/version.js` (`CAPY_VERSION.n`, `date`) und `CACHE = "capy-mathe-v<n>"` in `public/sw.js`. Neue Dateien in `public/index.html` **und** in `FILES` in `sw.js` eintragen (`tools/test-version.mjs`, `tools/test-offline.mjs` prüfen das).
