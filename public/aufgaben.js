@@ -1049,12 +1049,12 @@
   const vok = (inp, acc) => acc.includes(vnorm(inp));
   gen("vier.haus", "vierecke", "Haus der Vierecke: Lückentext", (r, lvl) => {
     const k = lvl === 1 ? 3 : lvl === 2 ? 4 : 7;
-    const blank = new Set(r.shuffle(HAUS.map((_, i) => i)).slice(0, k));
-    const cells = HAUS.map(([n, e, acc], i) => (blank.has(i) ? { label: e, ans: n, acc } : null)).filter(Boolean);
-    const rows = HAUS.map(([n, e], i) => (blank.has(i) ? { e, f: "c" + [...blank].sort((a, b) => a - b).indexOf(i) } : { e, n }));
+    // Reihenfolge der Zeilen jedes Mal gemischt, sonst verrät die Position die Antwort
+    const order = r.shuffle(HAUS.map((_, i) => i)), blank = new Set(r.shuffle(order).slice(0, k));
+    const cells = [], rows = order.map((i) => { const [n, e, acc] = HAUS[i]; if (!blank.has(i)) return { e, n }; cells.push({ label: e, ans: n, acc }); return { e, f: "c" + (cells.length - 1) }; });
     const bank = lvl < 3 ? `<p class="vbank">Wörter: ${r.shuffle(cells.map((c) => c.ans)).join(" · ")}</p>` : "";
     return T({
-      kind: "cells", vrows: rows, cells, q: `Haus der Vierecke: Welches Viereck gehört zu der Eigenschaft? (von oben nach unten)${bank}`,
+      kind: "cells", vrows: rows, cells, q: `Haus der Vierecke: Welches Viereck gehört zu der Eigenschaft?${bank}`,
       check: (inp) => { const c = cells.map((x, i) => vok(inp[i], x.acc)); return { ok: c.every(Boolean), cells: c }; },
       answer: cells.map((c) => c.ans).join(", "),
       hints: ["Ganz unten steht das Viereck (4 Ecken), ganz oben das Quadrat.", "Je höher im Haus, desto mehr Eigenschaften hat das Viereck."],
