@@ -45,6 +45,19 @@ check(ok, "alle Vierecke-Aufgaben lösbar, Teilantworten zählen nicht (900 je A
   for (let sd = 1; sd <= 200; sd++) { const h = A.make("vier.haus", 3, sd); orders.add(h.vrows.map((x) => x.e).join("|")); firsts.add(h.cells[0].ans); const h1 = A.make("vier.haus", 1, sd); blanks.add(h1.vrows.findIndex((x) => x.f)); }
   check(orders.size >= 150 && firsts.size === 7 && blanks.size >= 4, `Haus: Reihenfolge der Zeilen gemischt (${orders.size} Reihenfolgen, erste Lücke ${firsts.size} verschiedene)`); }
 check(qs.size >= 40, `Abwechslung bei „Welche Bezeichnungen passen?“: ${qs.size} verschiedene Figuren`);
+// Grammatik verrät die Lösung nicht: alle Auswahlantworten haben dieselbe Wortart, dasselbe Geschlecht und dieselbe Zahl
+{
+  const W = { n: "Quadrat Rechteck Parallelogramm Trapez Viereck Dreieck Fünfeck", f: "Raute Strecke Gerade Diagonale", m: "Drachen Kreis Würfel", pl: "Seiten Winkel Diagonalen Flächen Kreise Linien", adj: "benachbarte senkrechte waagerechte gekrümmte", pr: "parallel senkrecht gekrümmt", };
+  const art = (w) => { if (w === "verschieden lang") return "pr"; for (const [k, v] of Object.entries(W)) if (v.split(" ").includes(w)) return k; return "?"; };
+  const nomen = (k) => ["n", "f", "m"].includes(k);
+  const bad = [];
+  for (const [q, ans, , falsch] of A.VLUECKE) {
+    const ka = art(ans), mitArtikel = /(?:\bdas|\bder|\bdie|\bein|\beine|besondere|besonderes|allgemeine)\s…/.test(q);
+    if (ka === "?" || falsch.length < 3) bad.push(q);
+    for (const f of falsch) { const kf = art(f); if (kf === "?" || (mitArtikel ? kf !== ka : nomen(ka) ? !nomen(kf) : kf !== ka)) bad.push(`${q} → ${f}`); }
+  }
+  check(bad.length === 0, "Lückensätze: falsche Antworten passen grammatisch genauso (Artikel, Zahl, Wortart)" + (bad.length ? "\n  " + bad.join("\n  ") : ""));
+}
 const T = A.TOPICS.find((t) => t.id === "vierecke");
 check(T && T.lern && T.neu && T.gens.length === 3, "Thema Haus der Vierecke mit 3 Aufgabenarten");
 console.log(fails ? `\n${fails} FEHLER` : "\nAlle Vierecke-Tests bestanden.");

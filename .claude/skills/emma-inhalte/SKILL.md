@@ -25,6 +25,7 @@ description: Aufgaben, Themen, Probearbeiten und Zeichnungen für die App „Cap
 ## Qualitätsregeln
 - **Keine Wiederholungen:** Pro Erzeuger genug Varianten, mindestens etwa 8 verschiedene Fragen. Die App überspringt die letzten 60 Fragen der Sitzung (`seenQ`). Das hilft aber nur, wenn es genug gibt. Vorfall: „Gradnetz: Zahlen“ kam 8-mal gleich.
 - **Lückentexte und Tabellen immer gemischt:** Reihenfolge der Zeilen, Sätze und Lücken bei jeder Aufgabe neu mischen, nie die Reihenfolge vom Arbeitsblatt oder Heft übernehmen. Sonst verrät die Position die Antwort (Vorfall: „Haus der Vierecke“ stand immer von oben nach unten). Ein Test prüft, dass die Reihenfolge wechselt.
+- **Grammatik darf die Lösung nicht verraten:** Bei Auswahl und Lückentext passen alle falschen Antworten grammatisch genauso in die Lücke wie die richtige: gleicher Artikel (der/die/das, ein/eine), gleiche Zahl (Einzahl/Mehrzahl), gleiche Wortart (Nomen, Adjektiv, Verb). Nie ein einzelnes Adjektiv zwischen Nomen oder ein einziges weibliches Wort neben männlichen. Mindestens eine weitere grammatisch passende, aber fachlich falsche Antwort muss dabei sein. Ein Test prüft Wortart, Geschlecht und Zahl (Muster: `tools/test-vierecke.mjs`).
 - **Wahr/Falsch ausgewogen:** ungefähr gleich viele wahre und falsche Aussagen, falsche Aussagen plausibel und nicht albern.
 - Antworten eindeutig: Bei Auswahlfragen darf keine zweite Antwort auch stimmen. `tools/test-<fach>.mjs` prüft das.
 - Kurze Merksätze und Hilfen in Stufen (Tipp, nächster Schritt, Lösung). Der Ton ist ermutigend.

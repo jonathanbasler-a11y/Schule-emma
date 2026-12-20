@@ -1061,29 +1061,31 @@
       solution: HAUS.map(([n, e]) => `${e}: <b>${n}</b>`).join("<br>"),
     });
   });
+  // Lückensätze: [Satz, Antwort, erlaubte Schreibweisen, falsche Antworten].
+  // Die falschen Antworten passen grammatisch genauso (gleicher Artikel, Einzahl/Mehrzahl, Nomen/Adjektiv),
+  // damit der Satz die Lösung nicht verrät, und sind fachlich falsch (keine Oberbegriffe wie Trapez beim Rechteck).
+  const VLUECKE = [
+    ["Jedes Viereck hat 4 Ecken und 4 …", "Seiten", ["seiten"], ["Diagonalen", "Flächen", "Kreise"]],
+    ["Ein Viereck mit 2 parallelen Seiten heißt …", "Trapez", ["trapez"], ["Drachen", "Dreieck", "Fünfeck", "Kreis"]],
+    ["Ein Viereck, bei dem die gegenüberliegenden Seiten parallel und gleich lang sind, heißt …", "Parallelogramm", HAUS[3][2], ["Drachen", "Dreieck", "Fünfeck", "Kreis"]],
+    ["Ein Parallelogramm mit 4 rechten Winkeln heißt …", "Rechteck", ["rechteck"], ["Raute", "Drachen", "Dreieck", "Fünfeck"]],
+    ["Ein Parallelogramm, bei dem alle Seiten gleich lang sind, heißt …", "Raute", HAUS[2][2], ["Rechteck", "Dreieck", "Fünfeck", "Kreis"]],
+    ["Ein Viereck mit 4 rechten Winkeln und 4 gleich langen Seiten heißt …", "Quadrat", ["quadrat"], ["Dreieck", "Fünfeck", "Kreis", "Würfel"]],
+    ["Ein Viereck, bei dem je zwei benachbarte Seiten gleich lang sind, heißt …", "Drachen", HAUS[4][2], ["Rechteck", "Parallelogramm", "Trapez", "Dreieck"]],
+    ["Ein Parallelogramm ist ein Trapez, bei dem beide Paare gegenüberliegender Seiten … sind.", "parallel", ["parallel"], ["senkrecht", "gekrümmt", "verschieden lang"]],
+    ["Ein Quadrat ist ein besonderes Rechteck und eine besondere …", "Raute", HAUS[2][2], ["Strecke", "Gerade", "Diagonale"]],
+    ["Ganz oben im Haus der Vierecke steht das …", "Quadrat", ["quadrat"], ["Viereck", "Trapez", "Parallelogramm", "Rechteck"]],
+    ["Ganz unten im Haus der Vierecke steht das allgemeine …", "Viereck", ["viereck"], ["Quadrat", "Rechteck", "Parallelogramm"]],
+    ["Ein Rechteck hat 4 rechte …", "Winkel", ["winkel"], ["Seiten", "Diagonalen", "Linien"]],
+    ["Eine Raute mit 4 rechten Winkeln heißt …", "Quadrat", ["quadrat"], ["Dreieck", "Fünfeck", "Kreis", "Würfel"]],
+    ["Ein Rechteck mit 4 gleich langen Seiten heißt …", "Quadrat", ["quadrat"], ["Dreieck", "Fünfeck", "Kreis", "Würfel"]],
+    ["Eine Raute ist auch ein Drachen, weil je zwei … Seiten gleich lang sind.", "benachbarte", ["benachbarte", "benachbarten", "nebeneinanderliegende"], ["senkrechte", "waagerechte", "gekrümmte"]],
+  ];
   gen("vier.luecke", "vierecke", "Lückentext Vierecke", (r, lvl) => {
-    const S = [
-      ["Jedes Viereck hat 4 Ecken und 4 …", "Seiten", ["seiten"], ["Winkel"]],
-      ["Ein Viereck mit 2 parallelen Seiten heißt …", "Trapez", ["trapez"], ["Parallelogramm", "Rechteck", "Raute", "Quadrat"]],
-      ["Ein Viereck, bei dem die gegenüberliegenden Seiten parallel und gleich lang sind, heißt …", "Parallelogramm", HAUS[3][2], ["Rechteck", "Raute", "Quadrat", "Trapez"]],
-      ["Ein Parallelogramm mit 4 rechten Winkeln heißt …", "Rechteck", ["rechteck"], ["Quadrat"]],
-      ["Ein Parallelogramm, bei dem alle Seiten gleich lang sind, heißt …", "Raute", HAUS[2][2], ["Quadrat", "Drachen"]],
-      ["Ein Viereck mit 4 rechten Winkeln und 4 gleich langen Seiten heißt …", "Quadrat", ["quadrat"]],
-      ["Ein Viereck, bei dem je zwei benachbarte Seiten gleich lang sind, heißt …", "Drachen", HAUS[4][2], ["Raute", "Quadrat"]],
-      ["Ein Parallelogramm ist ein Trapez, bei dem beide Paare gegenüberliegender Seiten … sind.", "parallel", ["parallel"]],
-      ["Ein Quadrat ist ein besonderes Rechteck und eine besondere …", "Raute", HAUS[2][2]],
-      ["Ganz oben im Haus der Vierecke steht das …", "Quadrat", ["quadrat"]],
-      ["Ganz unten im Haus der Vierecke steht das allgemeine …", "Viereck", ["viereck"], ["Trapez"]],
-      ["Ein Rechteck hat 4 rechte …", "Winkel", ["winkel"]],
-      ["Eine Raute mit 4 rechten Winkeln ist ein …", "Quadrat", ["quadrat"]],
-      ["Ein Rechteck mit 4 gleich langen Seiten ist ein …", "Quadrat", ["quadrat"]],
-      ["Eine Raute ist auch ein Drachen, weil je zwei … Seiten gleich lang sind.", "benachbarte", ["benachbarte", "benachbarten", "nebeneinanderliegende"]],
-    ];
-    const [q, ans, acc, nicht] = r.pick(S);
+    const [q, ans, acc, falsch] = r.pick(VLUECKE);
     const sol = `<b>${ans}</b>`, hints = ["Denk an das Haus der Vierecke: Quadrat, Rechteck, Raute, Parallelogramm, Drachen, Trapez, Viereck."];
     if (lvl === 1) {
-      const pool = ["Quadrat", "Rechteck", "Raute", "Parallelogramm", "Drachen", "Trapez", "Viereck", "Seiten", "Winkel", "benachbarte", "parallel"];
-      const opts = r.shuffle(pool.filter((x) => x !== ans && !(nicht || []).includes(x))).slice(0, 3); opts.splice(r.int(0, 3), 0, ans);
+      const opts = r.shuffle(falsch).slice(0, 3); opts.splice(r.int(0, 3), 0, ans);
       return choiceTask({ q, options: opts, correct: opts.indexOf(ans), hints, solution: sol });
     }
     return T({ kind: "text", q, answer: ans, check: (x) => ({ ok: vok(x, acc) }), hints, solution: sol });
@@ -1190,7 +1192,7 @@
     return { n, txt: n + tend };
   }
 
-  const api = { HAUS, KARTEN, FORMEN, formPts, G, TOPICS, make, probearbeit, note, fmt, parseNum, zahlwort, wortZuZahl, toRoman, fromRoman, romanValid, toBin, parseBin, roundTo, ueOk, ueBeispiel, svgLine, svgBars, divSteps, mulRows, R };
+  const api = { HAUS, VLUECKE, KARTEN, FORMEN, formPts, G, TOPICS, make, probearbeit, note, fmt, parseNum, zahlwort, wortZuZahl, toRoman, fromRoman, romanValid, toBin, parseBin, roundTo, ueOk, ueBeispiel, svgLine, svgBars, divSteps, mulRows, R };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Aufgaben = api;
 })(typeof self !== "undefined" ? self : this);
