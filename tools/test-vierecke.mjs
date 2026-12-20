@@ -41,6 +41,9 @@ for (let sd = 1; sd <= 300; sd++) for (const l of [1, 2, 3]) {
   if (g.kind === "choice" ? !g.check(g.correct).ok || new Set(g.options).size !== g.options.length : !g.check(g.answer).ok || !g.check(" " + g.answer.toLowerCase()).ok) ok = false;
 }
 check(ok, "alle Vierecke-Aufgaben lösbar, Teilantworten zählen nicht (900 je Art)");
+{ const firsts = new Set(), orders = new Set(), blanks = new Set();
+  for (let sd = 1; sd <= 200; sd++) { const h = A.make("vier.haus", 3, sd); orders.add(h.vrows.map((x) => x.e).join("|")); firsts.add(h.cells[0].ans); const h1 = A.make("vier.haus", 1, sd); blanks.add(h1.vrows.findIndex((x) => x.f)); }
+  check(orders.size >= 150 && firsts.size === 7 && blanks.size >= 4, `Haus: Reihenfolge der Zeilen gemischt (${orders.size} Reihenfolgen, erste Lücke ${firsts.size} verschiedene)`); }
 check(qs.size >= 40, `Abwechslung bei „Welche Bezeichnungen passen?“: ${qs.size} verschiedene Figuren`);
 const T = A.TOPICS.find((t) => t.id === "vierecke");
 check(T && T.lern && T.neu && T.gens.length === 3, "Thema Haus der Vierecke mit 3 Aufgabenarten");
