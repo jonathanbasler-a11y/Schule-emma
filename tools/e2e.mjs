@@ -30,7 +30,7 @@ await p.goto(url);
 await p.evaluate(() => { window.__EMMA.S.set.theme = "hell"; window.__EMMA.save(); });
 await p.reload();
 await p.waitForSelector(".topics");
-check((await p.$$(".tcard")).length === 13, "13 Themen auf der Startseite");
+check((await p.$$(".tcard")).length === 14, "14 Themen auf der Startseite (13 im Archiv, 1 neu)");
 await shot("01-start");
 
 // Löst die Aufgabe in einem Element richtig (im Browser)
@@ -46,6 +46,7 @@ const solveIn = (sel, idx) => p.evaluate(([sel, idx]) => {
     case "num": if (t.withRest) { const [q, r] = t.answer.split(" Rest "); setv("q", nf(q)); setv("r", r || ""); } else setv("v", nf(t.answer)); break;
     case "text": setv("v", t.answer); break;
     case "choice": case "cmp": el.querySelector(`.opt[data-i="${t.correct}"]`).click(); break;
+    case "multi": t.correct.forEach((i) => el.querySelector(`.opt[data-i="${i}"]`).click()); break;
     case "cells": case "holes": case "mauer": case "kette": t.cells.forEach((c, i) => setv("c" + i, c.ans)); break;
     case "place": el.querySelector(`.hit[data-v="${t.target}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })); break;
     case "order": t.items.slice().sort((a, b) => a - b).forEach((v) => el.querySelector(`.chipn[data-v="${v}"]`).click()); break;
@@ -77,7 +78,30 @@ for (const [topic, gen] of gens) {
   check(ok, "richtige Antwort nicht erkannt: " + k);
   if (gen === "schrift.div") await shot("07-richtig");
 }
-check(kindsSeen.size === 11, "alle 11 Eingabearten getestet: " + [...kindsSeen].join(","));
+check(kindsSeen.size === 12, "alle 12 Eingabearten getestet: " + [...kindsSeen].join(","));
+
+// Haus der Vierecke: Mehrfachauswahl nur ganz richtig, Haus-Lückentext tolerant bei Groß-/Kleinschreibung
+{
+  await p.evaluate(() => window.__EMMA.go("home"));
+  check(/Neu für die Mathe-LZK/.test(await p.textContent("body")) && await p.locator('.sec.neuT + .topics [data-v="vierecke"]').count() === 1, "Haus der Vierecke steht oben unter „Neu für die Mathe-LZK“");
+  let tries = 0, t;
+  do { await p.evaluate(() => window.__EMMA.go("home")); await p.click('[data-act="topic"][data-v="vierecke"]'); await p.click('[data-act="startGen"][data-v="vier.karten"]'); await p.waitForSelector(".task"); t = await p.evaluate(() => ({ c: window.__EMMA.P.cur.t.correct })); } while (t.c.length < 2 && ++tries < 20);
+  check(t.c.length >= 2, "Viereck mit mehreren passenden Kärtchen gefunden");
+  check(await p.locator(".task svg.vfig polygon").count() === 1, "Viereck wird im Kästchengitter gezeichnet");
+  await p.click(`.task .opt[data-i="${t.c[0]}"]`);
+  await p.click('[data-act="check"]');
+  check(!!(await p.$(".fb.warn")), "nur ein Teil der Kärtchen: noch nicht richtig");
+  for (const i of t.c.slice(1)) await p.click(`.task .opt[data-i="${i}"]`);
+  await p.click('[data-act="check"]');
+  check(!!(await p.$(".fb.ok")), "alle passenden Kärtchen: richtig");
+  await p.evaluate(() => window.__EMMA.go("home")); await p.click('[data-act="topic"][data-v="vierecke"]'); await p.click('[data-act="startGen"][data-v="vier.haus"]'); await p.waitForSelector(".task .vhaus");
+  const ans = await p.evaluate(() => window.__EMMA.P.cur.t.cells.map((c) => c.ans));
+  const ins = p.locator(".task .vhaus input");
+  check(await ins.count() === ans.length, "Haus der Vierecke: so viele Lücken wie Antworten");
+  for (let i = 0; i < ans.length; i++) await ins.nth(i).fill(" " + ans[i].toLowerCase() + " ");
+  await p.click('[data-act="check"]');
+  check(!!(await p.$(".fb.ok")), "Haus der Vierecke: kleingeschrieben mit Leerzeichen zählt");
+}
 
 // Thema-Seite
 await p.evaluate(() => window.__EMMA.go("topic", { topic: "runden" }));

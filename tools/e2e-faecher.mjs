@@ -53,8 +53,8 @@ const S = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__EMMA.S)));
   check((/Mathe-LZK/.test(cdM) && /Tage|Morgen|Heute/.test(cdM)) || /geschafft/.test(cdM), "Mathe: Countdown nennt die Mathe-LZK (oder, nach dem Termin, „geschafft“): " + (await p.textContent(".countdown")).trim());
   const st = await S(p);
   check(st.set.date === "2026-12-21" && st.set.dateLzk === undefined && st.set.dateMusik === "2026-12-09", "Mathe-LZK 21.12. (kein zweiter Termin), Musik 9.12.");
-  check(/Archiv/.test(await p.textContent(".sec")) && /21\.12\./.test(await p.textContent(".card.neu")) && !/9\.12\./.test(await p.textContent(".card.neu")), "Mathe: Archiv-Überschrift und Hinweis auf neue Themen zur LZK am 21.12.");
-  check(await p.locator(".tcard").count() === 13 && await p.locator(".tcard").first().isVisible(), "Alter Mathe-Stoff (13 Themen) bleibt im Archiv zum Üben");
+  check(/Archiv/.test(await p.textContent(".sec:not(.neuT)")) && /21\.12\./.test(await p.textContent(".card.neu")) && !/9\.12\./.test(await p.textContent(".card.neu")), "Mathe: Archiv-Überschrift und Hinweis auf neue Themen zur LZK am 21.12.");
+  check(await p.locator(".topics").last().locator(".tcard").count() === 13 && await p.locator(".tcard").first().isVisible(), "Alter Mathe-Stoff (13 Themen) bleibt im Archiv zum Üben");
   check(await p.locator('[data-act="examIntro"]').isVisible() && await p.locator('[data-act="mix"]').isVisible(), "Mathe: Probearbeit und gemischte Runde gehen weiter");
   // Einstellungen: Termine änderbar, auch leer
   await p.click('[data-act="settings"]'); await p.waitForSelector(".settings");
