@@ -140,6 +140,6 @@ ok(A.note(95).n === 1 && A.note(80).n === 2 && A.note(10).n === 6, "Notenschlüs
 // Themen sind angemeldet
 const tn = A.TOPICS.filter((t) => t.fach === "nw");
 ok(tn.length === 4 && tn.every((t) => t.gens.length >= 3 && N.MERKE[t.id]), "vier Themen mit Merkkasten");
-ok(A.TOPICS.filter((t) => !t.fach).length === 13, "Mathe-Themen unverändert");
+ok(A.TOPICS.filter((t) => !t.fach && !t.neu).length === 13 && A.TOPICS.filter((t) => !t.fach && t.neu).length === 1, "Mathe: 13 Archiv-Themen unverändert, dazu Haus der Vierecke");
 
 console.log(`Naturwissenschaften ok (${n} Prüfungen)`);

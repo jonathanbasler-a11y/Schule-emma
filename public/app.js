@@ -173,8 +173,9 @@
   const topicPct = (t) => Math.round((t.gens.reduce((a, id) => a + genScore(id), 0) / t.gens.length) * 100);
   const topicById = (id) => A.TOPICS.find((t) => t.id === id);
   const topicsOf = (f) => A.TOPICS.filter((t) => (t.fach || "mathe") === f);
+  const tcard = (t) => `<button class="tcard ${t.lern ? "" : "extra"}" data-act="topic" data-v="${t.id}"><span class="ticon">${t.icon}</span><span class="tname">${t.name}${t.lern ? "" : "<small>nicht auf dem Lernzettel</small>"}</span>${ring(topicPct(t))}</button>`;
   const probeParts = (f, seed) => (f === "nw" ? N.probearbeit(seed) : f === "bio" ? BIO.probearbeit(seed) : f === "musik" ? MU.probearbeit(seed) : A.probearbeit(seed));
-  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-LZK", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Neue Themen für die Mathe-LZK am 21.12. kommen bald. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht" } };
+  const FACH = { bio: { icon: "🐕", name: "Biologie", tab: "Biologie", arb: "Bio-Arbeit", head: "Themen aus dem Unterricht" }, nw: { icon: "🪐", name: "Naturwissenschaften", tab: "NW", arb: "NW-Arbeit", head: "Themen aus dem Unterricht" }, mathe: { icon: "🔢", name: "Mathe", tab: "Mathe", arb: "Mathe-LZK", head: "📦 Archiv: Klassenarbeit vom 9.11.", neu: "Mathe-LZK am 21.12.: Haus der Vierecke ist neu. Der alte Stoff bleibt unten im Archiv zum Üben." }, musik: { icon: "🎵", name: "Musik", tab: "Musik", arb: "Musik-Arbeit", head: "Themen aus dem Unterricht" } };
 
   // ---------- Sticker und Belohnungen ----------
   const STICKERS = [
@@ -289,8 +290,9 @@
         <button class="big-act mix" data-act="mix"><span class="ico">🍵</span><span><b>Gemischte Runde</b><small>${ROUND} Aufgaben aus allen Themen</small></span></button>
         <button class="big-act rep" data-act="rep" ${dueN ? "" : "disabled"}><span class="ico">🔁</span><span><b>Heute wiederholen${dueN ? ` (${dueN})` : ""}</b><small>${dueN ? "Das ist heute dran, damit es hängen bleibt" : "Heute ist nichts fällig – super!"}</small></span></button>
       </section>
+      ${topicsOf(S.fach).some((t) => t.neu) ? `<h2 class="sec neuT">Neu für die ${FACH[S.fach].arb}</h2><section class="topics">${topicsOf(S.fach).filter((t) => t.neu).map(tcard).join("")}</section>` : ""}
       <h2 class="sec" ${leer ? "hidden" : ""}>${FACH[S.fach].head}</h2>
-      <section class="topics" ${leer ? "hidden" : ""}>${topicsOf(S.fach).map((t) => `<button class="tcard ${t.lern ? "" : "extra"}" data-act="topic" data-v="${t.id}"><span class="ticon">${t.icon}</span><span class="tname">${t.name}${t.lern ? "" : "<small>nicht auf dem Lernzettel</small>"}</span>${ring(topicPct(t))}</button>`).join("")}</section>
+      <section class="topics" ${leer ? "hidden" : ""}>${topicsOf(S.fach).filter((t) => !t.neu).map(tcard).join("")}</section>
       <nav class="foot">
         <button data-act="album">🌟 Sticker-Album</button>
         <button data-act="cozy">🛋️ Orte &amp; Outfits</button>
@@ -546,7 +548,10 @@
         return `<div class="ans"><input class="inp wide ${t.upper ? "upper" : ""}" data-f="v" ${t.inputmode ? `inputmode="${t.inputmode}"` : ""} autocomplete="off" autocapitalize="${t.upper ? "characters" : "off"}" autocorrect="off" spellcheck="false" placeholder="Antwort"></div>`;
       case "choice": case "cmp":
         return `<div class="opts ${t.kind}">${t.options.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+      case "multi":
+        return `<div class="opts multi">${t.options.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`;
       case "cells": {
+        if (t.vrows) return `<table class="vhaus">${t.vrows.map((x) => `<tr><th>${esc(x.e)}</th><td>${x.f ? `<input class="inp wide" data-f="${x.f}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="?">` : `<b>${esc(x.n)}</b>`}</td></tr>`).join("")}</table>`;
         const small = t.cells.every((c) => c.ans.length === 1);
         return `<table class="cellt ${small ? "small" : ""}"><tr>${t.cells.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr><tr class="cellrow">${t.cells.map((c, i) => `<td>${small ? cellIn("c" + i, "", 'data-adv="r"') : num("c" + i, "", "mid")}</td>`).join("")}</tr></table>`;
       }
@@ -595,6 +600,7 @@
       case "num": return t.withRest ? { q: f("q"), r: f("r") } : f("v");
       case "text": return f("v");
       case "choice": case "cmp": { const s = el.querySelector(".opt.sel"); return s ? Number(s.dataset.i) : null; }
+      case "multi": return [...el.querySelectorAll(".opt.sel")].map((x) => Number(x.dataset.i));
       case "cells": case "holes": case "mauer": case "kette": return t.cells.map((_, i) => f("c" + i));
       case "place": { const w = el.querySelector(".placewrap"); return w && w.dataset.sel !== "" ? Number(w.dataset.sel) : null; }
       case "order": { const w = el.querySelector(".orderwrap"); return w ? JSON.parse(w.dataset.seq) : []; }
@@ -622,6 +628,7 @@
       case "num": if (t.withRest) { set("q", v.q); set("r", v.r); } else set("v", v); break;
       case "text": set("v", v); break;
       case "choice": case "cmp": { const b = el.querySelector(`.opt[data-i="${v}"]`); if (b) b.classList.add("sel"); break; }
+      case "multi": if (Array.isArray(v)) v.forEach((i) => { const b = el.querySelector(`.opt[data-i="${Number(i)}"]`); if (b) { b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); } }); break;
       case "cells": case "holes": case "mauer": case "kette": v.forEach((x, i) => set("c" + i, x)); break;
       case "place": placeSel(el.querySelector(".placewrap"), v); break;
       case "order": { const w = el.querySelector(".orderwrap"); if (w) { w.dataset.seq = JSON.stringify(v); drawSeq(w); } break; }
@@ -751,6 +758,7 @@
     if (v == null || isEmpty(t, v)) return "–";
     switch (t.kind) {
       case "choice": case "cmp": return esc(t.options[v]);
+      case "multi": return v.map((i) => esc(t.options[i])).join(", ");
       case "num": return t.withRest ? esc(v.q + (v.r ? " Rest " + v.r : "")) : esc(v);
       case "text": return esc(v);
       case "place": return esc(A.fmt(v));
@@ -882,6 +890,7 @@
       case "help": { const c = P.cur; if (c.help <= c.t.hints.length) { const inp = readInput(c.t, $(".task")); c.help++; c.say = c.help > c.t.hints.length ? "Schau dir den Weg in Ruhe an. Dann probier es selbst." : "Hier ist ein Tipp für dich."; render(); restoreInput(c.t, inp); } break; }
       case "check": doCheck(); break;
       case "next": P.i++; if (P.i >= P.total) { endRound(); go("roundEnd"); } else { nextTask(); render(); window.scrollTo(0, 0); } break;
+      case "mopt": { const on = !b.classList.contains("sel"); b.classList.toggle("sel", on); b.setAttribute("aria-pressed", String(on)); sound("tap"); if (view.name === "exam") examSaveAnswers(); break; }
       case "opt": { const box = b.closest(".opts"); $$(".opt", box).forEach((o) => o.classList.toggle("sel", o === b)); sound("tap"); if (view.name === "exam") examSaveAnswers(); break; }
       case "ord": { const w = b.closest(".orderwrap"), seq = JSON.parse(w.dataset.seq), n = Number(v); if (!seq.includes(n)) { seq.push(n); w.dataset.seq = JSON.stringify(seq); drawSeq(w); sound("tap"); if (view.name === "exam") examSaveAnswers(); } break; }
       case "ordReset": { const w = b.closest(".orderwrap"); w.dataset.seq = "[]"; drawSeq(w); if (view.name === "exam") examSaveAnswers(); break; }

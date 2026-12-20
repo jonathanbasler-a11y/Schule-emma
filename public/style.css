@@ -431,3 +431,14 @@ table.stafel td.hi { background: var(--terra-soft); font-weight: 800; }
 .big-act.rep { background: linear-gradient(135deg, var(--sage-soft), var(--card)); }
 .howto { margin: 10px 0; }
 .howto summary { cursor: pointer; font-weight: 700; }
+
+/* Haus der Vierecke */
+.vfig { display: block; max-width: 100%; height: auto; margin: 12px 0 4px; }
+.vfig .vgrid line { stroke: var(--line); stroke-width: 1; }
+.vfig polygon { fill: var(--terra-soft); stroke: var(--terra); stroke-width: 3; stroke-linejoin: round; }
+.vbank { margin: 8px 0 0; font-size: 16px; color: var(--muted, inherit); }
+.vhaus { border-collapse: collapse; margin: 14px 0 6px; width: 100%; max-width: 560px; }
+.vhaus th, .vhaus td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; font-size: 16px; }
+.vhaus th { font-weight: 400; width: 55%; }
+.vhaus .inp { width: 100%; min-width: 0; box-sizing: border-box; }
+.opts.multi .opt[aria-pressed="true"]::before { content: "✓ "; }

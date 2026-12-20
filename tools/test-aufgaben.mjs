@@ -75,6 +75,7 @@ function rightInput(t) {
     case "num": return t.withRest ? { q: nf(t.answer.split(" Rest ")[0]), r: (t.answer.split(" Rest ")[1] || "") } : nf(t.answer);
     case "text": return t.answer;
     case "choice": case "cmp": return t.options.indexOf(t.answer);
+    case "multi": return t.correct.slice();
     case "cells": case "holes": case "mauer": case "kette": return t.cells.map((c) => c.ans);
     case "written": return { res: String(t.res), rest: String(t.rest || ""), ue: "" };
     case "place": return t.target;

@@ -69,7 +69,7 @@ const solveIn = (p, sel, idx, wrong) => p.evaluate(([sel, idx, wrong]) => {
   await p.click('.fachtabs button[data-v="nw"]');
   check(await p.locator(".tcard").count() === 4 && !/Bio-Arbeit/.test(await p.textContent(".countdown")), "Naturwissenschaften: 4 Themen, kein Bio-Countdown");
   await p.click('.fachtabs button[data-v="mathe"]');
-  check(await p.locator(".tcard").count() === 13, "Mathe: 13 Themen");
+  check(await p.locator(".tcard").count() === 14, "Mathe: 14 Themen");
   await p.click('.fachtabs button[data-v="bio"]');
   await p.reload(); await p.waitForSelector(".topics");
   check(await p.locator('.fachtabs button.on[data-v="bio"]').count() === 1 && await p.evaluate(() => window.__EMMA.S.set.dateBio) === "2099-01-10", "Fach und Termin bleiben nach dem Neuladen");

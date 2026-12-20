@@ -1034,6 +1034,103 @@
     return numTask({ q: `Schreibe in <b>${small}</b>: <span class="big">${a} ${big} ${b} ${small}</span>`, ans: a * (U[big] / U[small]) + b, unit: small, hints: [`1 ${big} = ${U[big] / U[small]} ${small}`], solution: `${a} ${big} = ${fmt(a * (U[big] / U[small]))} ${small}, + ${b} ${small} = <b>${fmt(a * (U[big] / U[small]) + b)} ${small}</b>` });
   });
 
+  // ===== Haus der Vierecke (Mathe-LZK) =====
+  // Stockwerke von oben nach unten: Name, Eigenschaft, erlaubte Schreibweisen
+  const HAUS = [
+    ["Quadrat", "4 rechte Winkel und alle Seiten gleich lang", ["quadrat"]],
+    ["Rechteck", "4 rechte Winkel", ["rechteck"]],
+    ["Raute", "alle Seiten gleich lang", ["raute", "rhombus"]],
+    ["Parallelogramm", "gegenüberliegende Seiten parallel und gleich lang", ["parallelogramm", "parallelogram"]],
+    ["Drachen", "je zwei benachbarte Seiten gleich lang", ["drachen", "drache", "drachenviereck"]],
+    ["Trapez", "2 Seiten parallel", ["trapez"]],
+    ["Viereck", "4 Ecken", ["viereck"]],
+  ];
+  const vnorm = (x) => String(x == null ? "" : x).toLowerCase().replace(/[\s\-.]/g, "");
+  const vok = (inp, acc) => acc.includes(vnorm(inp));
+  gen("vier.haus", "vierecke", "Haus der Vierecke: Lückentext", (r, lvl) => {
+    const k = lvl === 1 ? 3 : lvl === 2 ? 4 : 7;
+    const blank = new Set(r.shuffle(HAUS.map((_, i) => i)).slice(0, k));
+    const cells = HAUS.map(([n, e, acc], i) => (blank.has(i) ? { label: e, ans: n, acc } : null)).filter(Boolean);
+    const rows = HAUS.map(([n, e], i) => (blank.has(i) ? { e, f: "c" + [...blank].sort((a, b) => a - b).indexOf(i) } : { e, n }));
+    const bank = lvl < 3 ? `<p class="vbank">Wörter: ${r.shuffle(cells.map((c) => c.ans)).join(" · ")}</p>` : "";
+    return T({
+      kind: "cells", vrows: rows, cells, q: `Haus der Vierecke: Welches Viereck gehört zu der Eigenschaft? (von oben nach unten)${bank}`,
+      check: (inp) => { const c = cells.map((x, i) => vok(inp[i], x.acc)); return { ok: c.every(Boolean), cells: c }; },
+      answer: cells.map((c) => c.ans).join(", "),
+      hints: ["Ganz unten steht das Viereck (4 Ecken), ganz oben das Quadrat.", "Je höher im Haus, desto mehr Eigenschaften hat das Viereck."],
+      solution: HAUS.map(([n, e]) => `${e}: <b>${n}</b>`).join("<br>"),
+    });
+  });
+  gen("vier.luecke", "vierecke", "Lückentext Vierecke", (r, lvl) => {
+    const S = [
+      ["Jedes Viereck hat 4 Ecken und 4 …", "Seiten", ["seiten"], ["Winkel"]],
+      ["Ein Viereck mit 2 parallelen Seiten heißt …", "Trapez", ["trapez"], ["Parallelogramm", "Rechteck", "Raute", "Quadrat"]],
+      ["Ein Viereck, bei dem die gegenüberliegenden Seiten parallel und gleich lang sind, heißt …", "Parallelogramm", HAUS[3][2], ["Rechteck", "Raute", "Quadrat", "Trapez"]],
+      ["Ein Parallelogramm mit 4 rechten Winkeln heißt …", "Rechteck", ["rechteck"], ["Quadrat"]],
+      ["Ein Parallelogramm, bei dem alle Seiten gleich lang sind, heißt …", "Raute", HAUS[2][2], ["Quadrat", "Drachen"]],
+      ["Ein Viereck mit 4 rechten Winkeln und 4 gleich langen Seiten heißt …", "Quadrat", ["quadrat"]],
+      ["Ein Viereck, bei dem je zwei benachbarte Seiten gleich lang sind, heißt …", "Drachen", HAUS[4][2], ["Raute", "Quadrat"]],
+      ["Ein Parallelogramm ist ein Trapez, bei dem beide Paare gegenüberliegender Seiten … sind.", "parallel", ["parallel"]],
+      ["Ein Quadrat ist ein besonderes Rechteck und eine besondere …", "Raute", HAUS[2][2]],
+      ["Ganz oben im Haus der Vierecke steht das …", "Quadrat", ["quadrat"]],
+      ["Ganz unten im Haus der Vierecke steht das allgemeine …", "Viereck", ["viereck"], ["Trapez"]],
+      ["Ein Rechteck hat 4 rechte …", "Winkel", ["winkel"]],
+      ["Eine Raute mit 4 rechten Winkeln ist ein …", "Quadrat", ["quadrat"]],
+      ["Ein Rechteck mit 4 gleich langen Seiten ist ein …", "Quadrat", ["quadrat"]],
+      ["Eine Raute ist auch ein Drachen, weil je zwei … Seiten gleich lang sind.", "benachbarte", ["benachbarte", "benachbarten", "nebeneinanderliegende"]],
+    ];
+    const [q, ans, acc, nicht] = r.pick(S);
+    const sol = `<b>${ans}</b>`, hints = ["Denk an das Haus der Vierecke: Quadrat, Rechteck, Raute, Parallelogramm, Drachen, Trapez, Viereck."];
+    if (lvl === 1) {
+      const pool = ["Quadrat", "Rechteck", "Raute", "Parallelogramm", "Drachen", "Trapez", "Viereck", "Seiten", "Winkel", "benachbarte", "parallel"];
+      const opts = r.shuffle(pool.filter((x) => x !== ans && !(nicht || []).includes(x))).slice(0, 3); opts.splice(r.int(0, 3), 0, ans);
+      return choiceTask({ q, options: opts, correct: opts.indexOf(ans), hints, solution: sol });
+    }
+    return T({ kind: "text", q, answer: ans, check: (x) => ({ ok: vok(x, acc) }), hints, solution: sol });
+  });
+  // Welche Kärtchen treffen auf das Viereck zu? (mehrere richtig)
+  const KARTEN = ["Quadrat", "Rechteck", "Raute", "Parallelogramm", "Trapez"];
+  const FORMEN = {
+    quadrat: ["Quadrat", "Rechteck", "Raute", "Parallelogramm", "Trapez"],
+    rechteck: ["Rechteck", "Parallelogramm", "Trapez"],
+    raute: ["Raute", "Parallelogramm", "Trapez"],
+    parallelogramm: ["Parallelogramm", "Trapez"],
+    trapez: ["Trapez"],
+  };
+  function formPts(r, art) {
+    const a = r.int(3, 5), h = r.int(2, 4);
+    switch (art) {
+      case "quadrat": return r.chance(0.5) ? [[0, 0], [a, 0], [a, a], [0, a]] : [[0, 2], [2, 0], [4, 2], [2, 4]].map(([x, y]) => [x * (a > 3 ? 1.5 : 1), y * (a > 3 ? 1.5 : 1)]);
+      case "rechteck": { const b = a + r.int(2, 3); return [[0, 0], [b, 0], [b, h], [0, h]]; }
+      case "raute": { const p = r.pick([[3, 2], [2, 3], [4, 2], [3, 4]]); return [[0, p[1]], [p[0], 0], [2 * p[0], p[1]], [p[0], 2 * p[1]]]; }
+      case "parallelogramm": { let b, sh; do { b = r.int(3, 6); sh = r.int(1, 3); } while (b * b === sh * sh + h * h); return [[0, 0], [b, 0], [b + sh, h], [sh, h]]; }
+      case "trapez": { const w = r.int(5, 7), t = r.int(2, w - 2), x0 = r.int(0, w - t); return [[0, 0], [w, 0], [x0 + t, h], [x0, h]]; }
+    }
+  }
+  function quadSvg(pts) {
+    const u = 26, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const W = Math.ceil(Math.max(...xs)) + 2, H = Math.ceil(Math.max(...ys)) + 2;
+    let g = "";
+    for (let i = 0; i <= W; i++) g += `<line x1="${i * u}" y1="0" x2="${i * u}" y2="${H * u}"/>`;
+    for (let j = 0; j <= H; j++) g += `<line x1="0" y1="${j * u}" x2="${W * u}" y2="${j * u}"/>`;
+    const poly = pts.map(([x, y]) => `${(x + 1) * u},${(H - 1 - y) * u}`).join(" ");
+    return `<svg class="vfig" viewBox="0 0 ${W * u} ${H * u}" width="${W * u}" role="img" aria-label="Viereck im Kästchengitter"><g class="vgrid">${g}</g><polygon points="${poly}"/></svg>`;
+  }
+  gen("vier.karten", "vierecke", "Welche Bezeichnungen passen?", (r) => {
+    const art = r.pick(Object.keys(FORMEN));
+    let pts = formPts(r, art);
+    if (r.chance(0.35)) pts = pts.map(([x, y]) => [y, x]); // hochkant
+    const ok = FORMEN[art], correct = KARTEN.map((k, i) => (ok.includes(k) ? i : -1)).filter((i) => i >= 0);
+    return T({
+      kind: "multi", options: KARTEN.slice(), correct,
+      q: `Welche Bezeichnungen treffen auf das Viereck zu? Tippe alle passenden an.${quadSvg(pts)}`,
+      check: (v) => ({ ok: Array.isArray(v) && v.length === correct.length && correct.every((i) => v.includes(i)) }),
+      answer: ok.join(", "),
+      hints: ["Zähle Kästchen: Sind gegenüberliegende Seiten parallel? Gleich lang? Gibt es rechte Winkel?", "Ein Viereck hat alle Namen, die im Haus der Vierecke unter ihm stehen. Ein Quadrat ist auch Rechteck, Raute, Parallelogramm und Trapez."],
+      solution: `<b>${ok.join(", ")}</b>`,
+    });
+  });
+
   // ---------- Themen ----------
   const TOPICS = [
     { id: "strahl", name: "Zahlenstrahl & Ordnen", icon: "📏", lern: true },
@@ -1049,6 +1146,7 @@
     { id: "roem", name: "Römische Zahlen", icon: "🏛️", lern: true },
     { id: "dia", name: "Diagramme", icon: "📊", lern: true },
     { id: "laengen", name: "Extra: Längen", icon: "📐", lern: false },
+    { id: "vierecke", name: "Haus der Vierecke", icon: "🏠", lern: true, neu: true },
   ];
   TOPICS.forEach((t) => { t.gens = Object.values(G).filter((g) => g.topic === t.id).map((g) => g.id); });
 
@@ -1092,7 +1190,7 @@
     return { n, txt: n + tend };
   }
 
-  const api = { G, TOPICS, make, probearbeit, note, fmt, parseNum, zahlwort, wortZuZahl, toRoman, fromRoman, romanValid, toBin, parseBin, roundTo, ueOk, ueBeispiel, svgLine, svgBars, divSteps, mulRows, R };
+  const api = { HAUS, KARTEN, FORMEN, formPts, G, TOPICS, make, probearbeit, note, fmt, parseNum, zahlwort, wortZuZahl, toRoman, fromRoman, romanValid, toBin, parseBin, roundTo, ueOk, ueBeispiel, svgLine, svgBars, divSteps, mulRows, R };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Aufgaben = api;
 })(typeof self !== "undefined" ? self : this);

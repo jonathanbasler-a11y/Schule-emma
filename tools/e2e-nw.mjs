@@ -58,7 +58,7 @@ const solveIn = (p, sel, idx, wrong) => p.evaluate(([sel, idx, wrong]) => {
   check(await p.locator(".goal").count() === 1 && /Weg zur Eins/.test(await p.textContent(".goal")) && /ab <b>/.test(await p.innerHTML(".goal")) , "Karte „Mein Weg zur Eins“ im Fach");
   await shot(p, "start");
   await p.click('.fachtabs button[data-v="mathe"]');
-  check(await p.locator(".tcard").count() === 13 && !/NW-Arbeit/.test(await p.textContent(".countdown")), "Mathe: 13 Themen, kein NW-Countdown");
+  check(await p.locator(".tcard").count() === 14 && !/NW-Arbeit/.test(await p.textContent(".countdown")), "Mathe: 13 Themen, kein NW-Countdown");
   await p.reload(); await p.waitForSelector(".topics");
   check(await p.locator('.fachtabs button.on[data-v="mathe"]').count() === 1, "Fach bleibt nach dem Neuladen");
   await p.click('.fachtabs button[data-v="nw"]');
